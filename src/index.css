@@ -26,22 +26,24 @@
   width: 8px;
   height: 8px;
 }
+
 ::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.6);
+  background: rgba(237, 233, 254, 0.5);
 }
+
 ::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.4);
+  background: rgba(139, 92, 246, 0.25);
   border-radius: 4px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.6);
+  background: rgba(139, 92, 246, 0.45);
 }
 
 /* Screen A4 sheet simulation */
 .a4-preview-container {
   width: 100%;
-  display: flex;
-  justify-content: center;
+  display: block;
 }
 
 .resume-paper {
@@ -49,10 +51,12 @@
   color: #1e293b;
   width: 210mm;
   min-height: 297mm;
+  margin: 0 auto;
+  flex-shrink: 0;
   padding: 16mm 18mm;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  box-shadow: 0 20px 45px -15px rgba(109, 40, 217, 0.14), 0 0 0 1px rgba(167, 139, 250, 0.2);
   position: relative;
-  transition: all 0.2s ease-in-out;
+  transition: box-shadow 0.2s ease-in-out, padding 0.2s ease-in-out;
 }
 
 @media screen and (max-width: 900px) {
@@ -64,79 +68,55 @@
   }
 }
 
-/* Print Specific Rules: Pure White, Zero Dark Artifacts, Perfect Margin Flow */
+/* Print: deixa apenas a folha do currículo, preservando o visual do preview */
 @media print {
   @page {
     size: A4 portrait;
     margin: 12mm 15mm 12mm 15mm;
   }
 
-  /* 1. Global Reset to Pure White - Eliminate any parent background-color */
-  *,
-  *::before,
-  *::after {
-    background-color: transparent !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    text-shadow: none !important;
-    filter: none !important;
-  }
-
   html,
   body,
-  #root,
-  .min-h-screen,
-  main,
-  div {
-    background-color: #ffffff !important;
-    background: #ffffff !important;
-    color: #1e293b !important;
-    box-shadow: none !important;
-    border: none !important;
-  }
-
-  html,
-  body {
+  #root {
     margin: 0 !important;
     padding: 0 !important;
     width: 100% !important;
     height: auto !important;
     min-height: auto !important;
     overflow: visible !important;
+    background: #ffffff !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
 
-  /* 2. Hide ONLY elements explicitly marked with .no-print */
+  /* Esconde tudo que é interface do app */
   .no-print {
     display: none !important;
-    visibility: hidden !important;
-    height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
   }
 
-  /* 3. Strip layout constraints on containers */
-  main,
-  .grid,
+  /* Wrappers do app: sem fundo escuro, sem layout de grid/zoom */
+  .app-shell,
+  .app-main,
+  .app-workspace,
+  .app-preview-column,
   .a4-preview-container {
     display: block !important;
     width: 100% !important;
-    max-width: 100% !important;
+    max-width: none !important;
+    min-height: auto !important;
     margin: 0 !important;
     padding: 0 !important;
+    background: #ffffff !important;
+    color: #1e293b !important;
     transform: none !important;
+    overflow: visible !important;
     border: none !important;
+    box-shadow: none !important;
   }
 
-  /* 4. Let the paper naturally fill the page */
+  /* A folha preenche a área útil da página (margens vêm do @page) */
   .resume-paper,
   #resume-to-print {
-    display: block !important;
-    visibility: visible !important;
-    background: #ffffff !important;
-    background-color: #ffffff !important;
-    color: #1e293b !important;
     width: 100% !important;
     max-width: 100% !important;
     min-height: auto !important;
@@ -144,23 +124,17 @@
     margin: 0 !important;
     padding: 0 !important;
     box-shadow: none !important;
-    border: none !important;
     border-radius: 0 !important;
+    background: #ffffff !important;
   }
 
-  /* 5. Ensure personal info header is fully visible */
-  .resume-header {
-    display: block !important;
-    visibility: visible !important;
-    margin-bottom: 14px !important;
+  .resume-photo {
+    break-inside: avoid;
   }
 
-  .resume-header * {
-    visibility: visible !important;
-  }
-
-  .resume-header .flex {
-    display: flex !important;
+  .section-title {
+    break-after: avoid;
+    page-break-after: avoid;
   }
 
   .page-break-avoid {

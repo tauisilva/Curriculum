@@ -1,41 +1,87 @@
-import { useState, useEffect } from 'react'
-import type { ResumeData } from './types/resume'
-import { initialResume } from './data/initialResume'
-import { ResumeEditor } from './components/ResumeEditor'
-import { ResumePreview } from './components/ResumePreview'
-import { Navbar } from './components/Navbar'
-import { Info, CheckCircle2 } from 'lucide-react'
+import { AlertTriangle } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Navbar } from "./components/Navbar";
+import { ResumeEditor } from "./components/ResumeEditor";
+import { ResumePreview } from "./components/ResumePreview";
+import { initialResume } from "./data/initialResume";
+import { useHistory, useUndoRedoShortcuts } from "./hooks/useHistory";
+import type { ResumeData } from "./types/resume";
+import { normalizeResume } from "./utils/resume";
 
-const LOCAL_STORAGE_KEY = 'cv_builder_user_data_v2'
+const LOCAL_STORAGE_KEY = "cv_builder_user_data_v2";
 
 export default function App() {
-  const [resumeData, setResumeData] = useState<ResumeData>(() => {
+  const {
+    state: resumeData,
+    set: setResumeData,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+  } = useHistory<ResumeData>(() => {
     try {
-      const saved = localStorage.getItem(LOCAL_STORAGE_KEY)
+      const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
       if (saved) {
-        return JSON.parse(saved)
+        const normalized = normalizeResume(JSON.parse(saved));
+        if (normalized) return normalized;
       }
     } catch (e) {
-      console.warn('Erro ao carregar do localStorage', e)
+      console.warn("Erro ao carregar do localStorage", e);
     }
-    return initialResume
-  })
+    return initialResume;
+  });
 
-  const [viewMode, setViewMode] = useState<'both' | 'editor' | 'preview'>('both')
-  const [zoom, setZoom] = useState<number>(1)
-  const [showTip, setShowTip] = useState(true)
+  useUndoRedoShortcuts(undo, redo);
+
+  const [viewMode, setViewMode] = useState<"both" | "preview">("both");
+  const [zoom, setZoom] = useState<number>(1);
+  const [estimatedPages, setEstimatedPages] = useState<number>(1);
+  const [previewMetrics, setPreviewMetrics] = useState({
+    hostWidth: 0,
+    paperWidth: 794,
+    paperHeight: 0,
+  });
+  const previewHostRef = useRef<HTMLDivElement>(null);
+  const paperBoxRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const host = previewHostRef.current;
+    const paperBox = paperBoxRef.current;
+    if (!host || !paperBox) return;
+
+    const update = () => {
+      setPreviewMetrics({
+        hostWidth: host.clientWidth,
+        paperWidth: paperBox.offsetWidth || 794,
+        paperHeight: paperBox.offsetHeight,
+      });
+    };
+
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(host);
+    observer.observe(paperBox);
+    return () => observer.disconnect();
+  }, [viewMode]);
+
+  const isA4Desktop = previewMetrics.paperWidth >= 700;
+  const fitScale =
+    isA4Desktop && previewMetrics.hostWidth > 0
+      ? Math.min(1, (previewMetrics.hostWidth - 16) / previewMetrics.paperWidth)
+      : 1;
+  const effectiveScale = fitScale * zoom;
 
   // Persist to local storage
   useEffect(() => {
     try {
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(resumeData))
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(resumeData));
     } catch (e) {
-      console.warn('Erro ao salvar no localStorage', e)
+      console.warn("Erro ao salvar no localStorage", e);
     }
-  }, [resumeData])
+  }, [resumeData]);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
+    <div className="app-shell min-h-screen lg:h-screen lg:overflow-hidden bg-linear-to-br from-violet-50 via-rose-50/40 to-sky-50 text-slate-800 flex flex-col font-sans">
       {/* Top Navigation */}
       <Navbar
         data={resumeData}
@@ -44,78 +90,93 @@ export default function App() {
         setViewMode={setViewMode}
         zoom={zoom}
         setZoom={setZoom}
+        canUndo={canUndo}
+        canRedo={canRedo}
+        onUndo={undo}
+        onRedo={redo}
       />
 
       {/* Main Workspace */}
-      <main className="flex-1 max-w-[1700px] w-full mx-auto p-3 sm:p-4 md:p-6 print:p-0 print:m-0 print:max-w-none print:w-full">
-        {/* Info Banner */}
-        {showTip && (
-          <div className="no-print mb-4 bg-sky-950/40 border border-sky-800/60 rounded-xl p-3 sm:p-4 flex items-start justify-between gap-3 text-xs sm:text-sm text-sky-200">
-            <div className="flex items-start gap-2.5">
-              <Info className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-semibold text-white">
-                  Exportação em PDF:
-                </p>
-                <p className="text-slate-300 text-xs mt-0.5">
-                  Use o botão <strong>"Baixar PDF"</strong> para download instantâneo do arquivo,
-                  ou o botão <strong>"Imprimir"</strong> (Ctrl+P) para salvar via impressora virtual do sistema com folha A4.
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={() => setShowTip(false)}
-              className="text-slate-400 hover:text-white p-1 rounded transition-colors text-xs shrink-0 flex items-center gap-1 cursor-pointer"
-            >
-              <CheckCircle2 className="w-4 h-4 text-sky-400" />
-              <span className="hidden sm:inline">Entendi</span>
-            </button>
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start print:block print:w-full print:m-0 print:p-0">
+      <main className="app-main flex-1 min-h-0 max-w-[1700px] w-full mx-auto p-3 sm:p-4 md:p-5 print:p-0 print:m-0 print:max-w-none print:w-full">
+        <div className="app-workspace grid grid-cols-1 lg:grid-cols-12 gap-5 lg:h-full items-start print:block print:w-full print:m-0 print:p-0">
           {/* Editor Column */}
-          {(viewMode === 'both' || viewMode === 'editor') && (
-            <div
-              className={`no-print ${
-                viewMode === 'both' ? 'lg:col-span-5 xl:col-span-5' : 'lg:col-span-12 max-w-4xl mx-auto w-full'
-              }`}
-            >
+          {viewMode === "both" && (
+            <div className="no-print lg:col-span-5 xl:col-span-5 lg:h-full lg:overflow-y-auto lg:pr-1.5">
               <ResumeEditor data={resumeData} onChange={setResumeData} />
             </div>
           )}
 
           {/* Preview Column */}
-          {(viewMode === 'both' || viewMode === 'preview') && (
-            <div
-              className={`flex flex-col items-center justify-center ${
-                viewMode === 'both'
-                  ? 'lg:col-span-7 xl:col-span-7'
-                  : 'lg:col-span-12 w-full'
-              }`}
-            >
+          <div
+            className={`app-preview-column flex flex-col items-center lg:h-full lg:overflow-y-auto lg:pr-1.5 ${
+              viewMode === "both"
+                ? "lg:col-span-7 xl:col-span-7"
+                : "lg:col-span-12 w-full"
+            }`}
+          >
+              {/* Page overflow warning */}
+              {estimatedPages > 1 && (
+                <output
+                  className="no-print mb-3 w-full max-w-[210mm] bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 flex items-center gap-2.5 text-xs text-amber-900 shadow-xs"
+                >
+                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                  <span>
+                    O conteúdo ultrapassou <strong>1 página A4</strong>{" "}
+                    (estimado: {estimatedPages} páginas). Para caber em 1 folha,
+                    reduza o texto ou ajuste o espaçamento para{" "}
+                    <em>Compacto</em> na seção <strong>Aparência &amp; Modelos</strong>.
+                  </span>
+                </output>
+              )}
+
               {/* Zoom container */}
               <div
-                className="a4-preview-container overflow-x-auto w-full py-2 flex justify-center"
-                style={{
-                  transform: zoom !== 1 ? `scale(${zoom})` : undefined,
-                  transformOrigin: 'top center',
-                  transition: 'transform 0.15s ease-out',
-                }}
+                ref={previewHostRef}
+                className="a4-preview-container overflow-x-auto w-full py-2"
               >
-                <ResumePreview data={resumeData} />
+                <div
+                  style={
+                    isA4Desktop
+                      ? {
+                          width: `${previewMetrics.paperWidth * effectiveScale}px`,
+                          height: previewMetrics.paperHeight
+                            ? `${previewMetrics.paperHeight * effectiveScale}px`
+                            : undefined,
+                          margin: "0 auto",
+                        }
+                      : undefined
+                  }
+                >
+                  <div
+                    ref={paperBoxRef}
+                    style={{
+                      width: isA4Desktop ? "fit-content" : "100%",
+                      transform:
+                        effectiveScale !== 1
+                          ? `scale(${effectiveScale})`
+                          : undefined,
+                      transformOrigin: "top left",
+                      transition: "transform 0.15s ease-out",
+                    }}
+                  >
+                    <ResumePreview
+                      data={resumeData}
+                      onPagesChange={setEstimatedPages}
+                    />
+                  </div>
+                </div>
               </div>
             </div>
-          )}
         </div>
       </main>
 
       {/* Footer */}
-      <footer className="no-print mt-auto border-t border-slate-900 bg-slate-950/80 py-4 text-center text-xs text-slate-500">
+      <footer className="no-print shrink-0 border-t border-violet-200/70 bg-white/70 py-2.5 text-center text-xs text-slate-500">
         <p>
-          Gerador de Currículo Profissional • Pronto para deploy no Render
+          Gerador de Currículo Profissional • Seus dados ficam salvos apenas
+          neste navegador
         </p>
       </footer>
     </div>
-  )
+  );
 }
