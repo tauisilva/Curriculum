@@ -13,6 +13,7 @@ export const initialResume: ResumeData = {
     githubLabel: 'GitHub',
     portfolioUrl: '',
     portfolioLabel: 'Portfólio',
+    photo: '',
   },
   summary:
     'Desenvolvedor Full Stack com sólida experiência no desenvolvimento de soluções de ponta a ponta. Experiência na construção de APIs RESTful e microsserviços modernos, integração com bancos de dados relacionais e NoSQL, mensageria e boas práticas de arquitetura de software (Clean Code, SOLID).',
@@ -45,9 +46,9 @@ export const initialResume: ResumeData = {
       company: 'Nome da Empresa',
       period: 'Jan/2023 – Presente',
       bullets: [
-        'Desenvolvimento e sustentação de microsserviços e APIs com foco em escalabilidade e performance.',
-        'Construção de interfaces de usuário responsivas e modulares utilizando tecnologias modernas.',
-        'Implementação de testes unitários e participação em pipelines de CI/CD em metodologia ágil.',
+        { id: 'exp1-b1', text: 'Desenvolvimento e sustentação de microsserviços e APIs com foco em escalabilidade e performance.' },
+        { id: 'exp1-b2', text: 'Construção de interfaces de usuário responsivas e modulares utilizando tecnologias modernas.' },
+        { id: 'exp1-b3', text: 'Implementação de testes unitários e participação em pipelines de CI/CD em metodologia ágil.' },
       ],
     },
     {
@@ -56,8 +57,8 @@ export const initialResume: ResumeData = {
       company: 'Empresa Anterior',
       period: 'Jan/2022 – Dez/2022',
       bullets: [
-        'Apoio no desenvolvimento de funcionalidades e manutenção contínua de plataformas web.',
-        'Correção de bugs e documentação técnica de endpoints.',
+        { id: 'exp2-b1', text: 'Apoio no desenvolvimento de funcionalidades e manutenção contínua de plataformas web.' },
+        { id: 'exp2-b2', text: 'Correção de bugs e documentação técnica de endpoints.' },
       ],
     },
   ],
@@ -70,6 +71,13 @@ export const initialResume: ResumeData = {
     },
   ],
   customSections: [],
+  language: 'pt',
+  sections: {
+    summary: { title: '', hidden: false },
+    skills: { title: '', hidden: false },
+    experience: { title: '', hidden: false },
+    education: { title: '', hidden: false },
+  },
   theme: {
     primaryColor: '#0284c7', // Azul moderno
     layoutTemplate: 'classic',
@@ -82,5 +90,8 @@ export const initialResume: ResumeData = {
     fontSize: 'base',
     density: 'normal',
     showDividers: true,
+    showPhoto: true,
+    photoShape: 'circle',
+    photoSize: 'medium',
   },
 }

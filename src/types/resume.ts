@@ -10,6 +10,8 @@ export interface PersonalInfo {
   githubLabel: string
   portfolioUrl?: string
   portfolioLabel?: string
+  /** Foto de perfil como data URL (JPEG redimensionado no navegador) */
+  photo?: string
 }
 
 export interface SkillCategory {
@@ -18,12 +20,17 @@ export interface SkillCategory {
   skills: string
 }
 
+export interface BulletItem {
+  id: string
+  text: string
+}
+
 export interface ExperienceItem {
   id: string
   role: string
   company: string
   period: string
-  bullets: string[]
+  bullets: BulletItem[]
 }
 
 export interface EducationItem {
@@ -37,15 +44,36 @@ export interface CustomSectionItem {
   id: string
   title: string
   content: string
+  hidden?: boolean
 }
 
-export type LayoutTemplate = 'classic' | 'sidebar' | 'minimal'
+/** Seções fixas do currículo (as seções extras têm configuração própria). */
+export type SectionKey = 'summary' | 'skills' | 'experience' | 'education'
+
+export interface SectionSettings {
+  /** Título personalizado. Vazio = usa o título padrão do idioma. */
+  title: string
+  hidden: boolean
+}
+
+export type ResumeLanguage = 'pt' | 'en'
+
+export type LayoutTemplate =
+  | 'classic'
+  | 'sidebar'
+  | 'minimal'
+  | 'banner'
+  | 'editorial'
+  | 'timeline'
 export type HeaderAlignment = 'center' | 'left' | 'split'
 export type SectionTitleStyle = 'line' | 'accent-bar' | 'badge' | 'minimal'
 export type SkillsDisplayStyle = 'list' | 'tags' | 'cards' | 'bullets'
 export type EducationDisplayStyle = 'standard' | 'badge' | 'bordered'
 export type FontFamilyChoice = 'sans' | 'roboto' | 'outfit' | 'serif' | 'mono'
 export type FontSizeChoice = 'compact' | 'base' | 'large'
+export type DensityChoice = 'compact' | 'normal' | 'spacious'
+export type PhotoShape = 'circle' | 'rounded' | 'square'
+export type PhotoSize = 'small' | 'medium' | 'large'
 
 export interface ThemeSettings {
   primaryColor: string
@@ -54,11 +82,14 @@ export interface ThemeSettings {
   showContactIcons: boolean
   sectionTitleStyle: SectionTitleStyle
   skillsDisplayStyle: SkillsDisplayStyle
-  educationDisplayStyle?: EducationDisplayStyle
+  educationDisplayStyle: EducationDisplayStyle
   fontFamily: FontFamilyChoice
   fontSize: FontSizeChoice
-  density: 'compact' | 'normal' | 'spacious'
+  density: DensityChoice
   showDividers: boolean
+  showPhoto: boolean
+  photoShape: PhotoShape
+  photoSize: PhotoSize
 }
 
 export interface ResumeData {
@@ -68,5 +99,7 @@ export interface ResumeData {
   experiences: ExperienceItem[]
   education: EducationItem[]
   customSections: CustomSectionItem[]
+  language: ResumeLanguage
+  sections: Record<SectionKey, SectionSettings>
   theme: ThemeSettings
 }
