@@ -1,0 +1,175 @@
+import React, { useEffect, useId, useRef, useState } from 'react'
+import { Check, Copy, Download, FileJson, RefreshCw, Upload } from 'lucide-react'
+import { normalizeResume } from '../../utils/resume'
+import type { TabProps } from './shared'
+
+export const JsonTab: React.FC<TabProps> = ({ data, onChange }) => {
+  const [text, setText] = useState(() => JSON.stringify(data, null, 2))
+  const [error, setError] = useState<string | null>(null)
+  const [status, setStatus] = useState<string | null>(null)
+  const [copied, setCopied] = useState(false)
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const textareaId = useId()
+
+  useEffect(() => {
+    if (document.activeElement !== textareaRef.current) {
+      setText(JSON.stringify(data, null, 2))
+      setError(null)
+    }
+  }, [data])
+
+  const flashStatus = (msg: string) => {
+    setStatus(msg)
+    setTimeout(() => setStatus(null), 2500)
+  }
+
+  const handleApply = () => {
+    setError(null)
+    try {
+      const parsed = normalizeResume(JSON.parse(text))
+      if (!parsed) {
+        setError('JSON inválido: certifique-se de manter a estrutura com "personalInfo".')
+        return
+      }
+      onChange(parsed)
+      setText(JSON.stringify(parsed, null, 2))
+      flashStatus('JSON aplicado ao currículo!')
+    } catch (err) {
+      setError(err instanceof Error ? `Erro de sintaxe: ${err.message}` : 'JSON inválido.')
+    }
+  }
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      setError('Não foi possível copiar para a área de transferência.')
+    }
+  }
+
+  const handleExport = () => {
+    const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(data, null, 2))
+    const a = document.createElement('a')
+    a.setAttribute('href', dataStr)
+    const sanitizedName = (data.personalInfo.fullName || 'curriculo')
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '_')
+    a.setAttribute('download', `curriculo_${sanitizedName || 'export'}.json`)
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+  }
+
+  const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = (event) => {
+      try {
+        const parsed = normalizeResume(JSON.parse(event.target?.result as string))
+        if (!parsed) {
+          setError('Arquivo JSON inválido. Certifique-se de ser um backup deste gerador.')
+          return
+        }
+        setError(null)
+        onChange(parsed)
+        setText(JSON.stringify(parsed, null, 2))
+        flashStatus('Arquivo JSON importado!')
+      } catch {
+        setError('Erro ao ler o arquivo JSON.')
+      }
+    }
+    reader.readAsText(file, 'UTF-8')
+  }
+
+  const handleSync = () => {
+    setError(null)
+    setText(JSON.stringify(data, null, 2))
+    flashStatus('JSON atualizado com o formulário.')
+  }
+
+  const actionBtn =
+    'flex items-center gap-1.5 text-xs bg-white hover:bg-violet-50 text-slate-700 px-2.5 py-1.5 rounded-lg border border-slate-200 transition-colors font-medium'
+
+  return (
+    <div className="space-y-3">
+      <p className="text-xs text-slate-600">
+        Cole, edite, copie, importe ou exporte os dados completos do currículo em formato JSON.
+      </p>
+
+      <div className="flex flex-wrap items-center gap-1.5">
+        <button
+          type="button"
+          onClick={handleApply}
+          className="flex items-center gap-1.5 text-xs bg-violet-500 hover:bg-violet-600 text-white px-3 py-1.5 rounded-lg font-semibold transition-colors shadow-sm"
+        >
+          <FileJson className="w-3.5 h-3.5" /> Aplicar JSON
+        </button>
+        <button type="button" onClick={handleCopy} className={actionBtn}>
+          {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+          {copied ? 'Copiado!' : 'Copiar'}
+        </button>
+        <button type="button" onClick={handleExport} className={actionBtn}>
+          <Download className="w-3.5 h-3.5" /> Exportar .json
+        </button>
+        <button
+          type="button"
+          onClick={() => fileInputRef.current?.click()}
+          className={actionBtn}
+        >
+          <Upload className="w-3.5 h-3.5" /> Importar .json
+        </button>
+        <button
+          type="button"
+          onClick={handleSync}
+          className={actionBtn}
+          title="Recarregar JSON atual do formulário"
+        >
+          <RefreshCw className="w-3.5 h-3.5" /> Atualizar
+        </button>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".json,application/json"
+          onChange={handleImport}
+          className="hidden"
+          aria-label="Importar arquivo JSON"
+        />
+      </div>
+
+      {error && (
+        <p
+          role="alert"
+          className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"
+        >
+          {error}
+        </p>
+      )}
+      {status && (
+        <output className="block text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+          {status}
+        </output>
+      )}
+
+      <div>
+        <label htmlFor={textareaId} className="sr-only">
+          Editor de JSON do currículo
+        </label>
+        <textarea
+          ref={textareaRef}
+          id={textareaId}
+          rows={12}
+          spellCheck={false}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-300 leading-relaxed"
+          placeholder='{ "personalInfo": { ... } }'
+        />
+      </div>
+    </div>
+  )
+}

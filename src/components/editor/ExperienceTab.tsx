@@ -1,0 +1,189 @@
+import React, { useState } from 'react'
+import { ArrowDown, ArrowUp, Briefcase, ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react'
+import type { BulletItem, ExperienceItem } from '../../types/resume'
+import { createId, moveItem } from '../../utils/resume'
+import { AddButton, EmptyState, ItemToolbar, SectionHeading, TextAreaField, TextField } from './ui'
+import type { TabProps } from './shared'
+
+export const ExperienceTab: React.FC<TabProps> = ({ data, onChange }) => {
+  const list = data.experiences
+  const [expandedId, setExpandedId] = useState<string | null>(list[0]?.id ?? null)
+
+  const setList = (experiences: ExperienceItem[]) => onChange({ ...data, experiences })
+
+  const update = (id: string, patch: Partial<ExperienceItem>) =>
+    setList(list.map((exp) => (exp.id === id ? { ...exp, ...patch } : exp)))
+
+  const setBullets = (exp: ExperienceItem, bullets: BulletItem[]) => update(exp.id, { bullets })
+
+  const add = () => {
+    const newExp: ExperienceItem = {
+      id: createId(),
+      role: 'Novo Cargo',
+      company: 'Nome da Empresa',
+      period: 'Mês/Ano – Presente',
+      bullets: [{ id: createId(), text: 'Descrição da principal atividade realizada.' }],
+    }
+    setList([newExp, ...list])
+    setExpandedId(newExp.id)
+  }
+
+  return (
+    <div className="space-y-4">
+      <SectionHeading
+        icon={<Briefcase className="w-4 h-4" />}
+        title="Experiência Profissional"
+        action={<AddButton onClick={add}>Adicionar Cargo</AddButton>}
+      />
+
+      <div className="space-y-3">
+        {list.map((exp, index) => {
+          const isExpanded = expandedId === exp.id
+          const panelId = `exp-panel-${exp.id}`
+          return (
+            <div
+              key={exp.id}
+              className="bg-violet-50/35 border border-violet-200/70 rounded-xl overflow-hidden transition-all"
+            >
+              <div className="p-2 pl-3 bg-violet-50/70 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setExpandedId(isExpanded ? null : exp.id)}
+                  aria-expanded={isExpanded}
+                  aria-controls={panelId}
+                  className="flex-1 min-w-0 flex items-center justify-between gap-2 text-left py-1"
+                >
+                  <span className="flex flex-col min-w-0">
+                    <span className="text-sm font-bold text-slate-800 truncate">
+                      {exp.role || 'Cargo não informado'}
+                    </span>
+                    <span className="text-xs text-slate-500 truncate">
+                      {exp.company} • {exp.period}
+                    </span>
+                  </span>
+                  {isExpanded ? (
+                    <ChevronUp className="w-4 h-4 text-slate-500 shrink-0" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4 text-slate-500 shrink-0" />
+                  )}
+                </button>
+                <ItemToolbar
+                  index={index}
+                  count={list.length}
+                  itemLabel={`cargo ${exp.role}`}
+                  onMove={(dir) => setList(moveItem(list, index, dir))}
+                  onRemove={() => setList(list.filter((e) => e.id !== exp.id))}
+                />
+              </div>
+
+              {isExpanded && (
+                <div id={panelId} className="p-4 space-y-3 border-t border-violet-200/70 bg-white">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <TextField
+                      size="sm"
+                      className="md:col-span-2"
+                      label="Cargo / Título"
+                      value={exp.role}
+                      onChange={(role) => update(exp.id, { role })}
+                    />
+                    <TextField
+                      size="sm"
+                      label="Empresa"
+                      value={exp.company}
+                      onChange={(company) => update(exp.id, { company })}
+                    />
+                    <TextField
+                      size="sm"
+                      label="Período"
+                      value={exp.period}
+                      onChange={(period) => update(exp.id, { period })}
+                      placeholder="Dez/2023 – Presente"
+                    />
+                  </div>
+
+                  <fieldset className="space-y-2 pt-2 border-t border-slate-100">
+                    <legend className="sr-only">Realizações & Responsabilidades</legend>
+                    <div className="flex justify-between items-center">
+                      <span className="text-[11px] font-medium text-slate-600" aria-hidden="true">
+                        Realizações & Responsabilidades (Marcadores)
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setBullets(exp, [
+                            ...exp.bullets,
+                            { id: createId(), text: 'Nova responsabilidade ou conquista' },
+                          ])
+                        }
+                        className="text-[11px] text-violet-600 hover:text-violet-800 flex items-center gap-1 font-semibold"
+                      >
+                        <Plus className="w-3 h-3" /> Adicionar Marcador
+                      </button>
+                    </div>
+
+                    {exp.bullets.map((bullet, bIdx) => (
+                      <div key={bullet.id} className="flex items-start gap-1.5">
+                        <span className="text-violet-400 text-xs mt-1.5" aria-hidden="true">
+                          •
+                        </span>
+                        <TextAreaField
+                          hideLabel
+                          size="sm"
+                          rows={2}
+                          className="flex-1"
+                          label={`Marcador ${bIdx + 1}`}
+                          value={bullet.text}
+                          onChange={(text) =>
+                            setBullets(
+                              exp,
+                              exp.bullets.map((b) => (b.id === bullet.id ? { ...b, text } : b))
+                            )
+                          }
+                          inputClassName="w-full bg-violet-50/30 border border-slate-200 rounded-lg p-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-300 leading-snug"
+                        />
+                        <div className="flex flex-col">
+                          <button
+                            type="button"
+                            disabled={bIdx === 0}
+                            onClick={() => setBullets(exp, moveItem(exp.bullets, bIdx, -1))}
+                            className="text-slate-400 hover:text-violet-700 p-0.5 disabled:opacity-25"
+                            aria-label={`Mover marcador ${bIdx + 1} para cima`}
+                          >
+                            <ArrowUp className="w-3 h-3" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={bIdx === exp.bullets.length - 1}
+                            onClick={() => setBullets(exp, moveItem(exp.bullets, bIdx, 1))}
+                            className="text-slate-400 hover:text-violet-700 p-0.5 disabled:opacity-25"
+                            aria-label={`Mover marcador ${bIdx + 1} para baixo`}
+                          >
+                            <ArrowDown className="w-3 h-3" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setBullets(
+                                exp,
+                                exp.bullets.filter((b) => b.id !== bullet.id)
+                              )
+                            }
+                            className="text-slate-400 hover:text-rose-600 p-0.5 transition-colors"
+                            aria-label={`Remover marcador ${bIdx + 1}`}
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </fieldset>
+                </div>
+              )}
+            </div>
+          )
+        })}
+        {list.length === 0 && <EmptyState text="Nenhuma experiência adicionada." />}
+      </div>
+    </div>
+  )
+}
