@@ -6,13 +6,14 @@ export interface TabProps {
 }
 
 export const inputClass = {
-  md: 'w-full bg-violet-50/30 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-300 focus:border-violet-400',
-  sm: 'w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-300 focus:border-violet-400',
+  md: 'w-full bg-violet-50/30 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-300 dark:focus:ring-violet-500 focus:border-violet-400',
+  sm: 'w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-300 dark:focus:ring-violet-500 focus:border-violet-400',
 } as const
 
 export const labelClass = {
-  md: 'block text-xs font-medium text-slate-600 mb-1',
-  sm: 'block text-[11px] font-medium text-slate-600 mb-1',
+  md: 'block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1',
+  sm: 'block text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-1',
 } as const
 
-export const cardClass = 'bg-violet-50/35 border border-violet-200/70 rounded-xl'
+export const cardClass =
+  'bg-violet-50/35 dark:bg-slate-800/70 border border-violet-200/70 dark:border-slate-700/80 rounded-xl'

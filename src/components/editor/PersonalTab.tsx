@@ -99,7 +99,7 @@ export const PersonalTab: React.FC<TabProps> = ({ data, onChange }) => {
 export const SummaryTab: React.FC<TabProps> = ({ data, onChange }) => (
   <div className="space-y-3">
     <SectionHeading icon={<FileText className="w-4 h-4" />} title="Resumo Profissional" />
-    <p className="text-xs text-slate-600">
+    <p className="text-xs text-slate-600 dark:text-slate-400">
       Descreva de forma concisa seu perfil, especialidades, anos de experiência e principais
       competências técnicas.
     </p>
@@ -109,10 +109,10 @@ export const SummaryTab: React.FC<TabProps> = ({ data, onChange }) => (
       rows={5}
       value={data.summary}
       onChange={(summary) => onChange({ ...data, summary })}
-      inputClassName="w-full bg-violet-50/30 border border-slate-200 rounded-lg p-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-300"
+      inputClassName="w-full bg-violet-50/30 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-300 dark:focus:ring-violet-500"
       placeholder="Escreva seu resumo profissional..."
     />
-    <div className="flex justify-between items-center text-xs text-slate-500">
+    <div className="flex justify-between items-center text-xs text-slate-500 dark:text-slate-400">
       <span>{data.summary.length} caracteres</span>
       <span>Recomendado: 250 a 500 caracteres para 1 página perfeita</span>
     </div>

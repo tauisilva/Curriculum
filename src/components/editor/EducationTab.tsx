@@ -109,7 +109,7 @@ export const CustomTab: React.FC<TabProps> = ({ data, onChange }) => {
         title="Seções Extras"
         action={<AddButton onClick={add}>Adicionar Seção</AddButton>}
       />
-      <p className="text-[11px] text-slate-500">
+      <p className="text-[11px] text-slate-500 dark:text-slate-400">
         Certificações, idiomas, projetos, voluntariado... Use o ícone de olho para ocultar uma seção
         sem apagá-la.
       </p>
@@ -128,7 +128,7 @@ export const CustomTab: React.FC<TabProps> = ({ data, onChange }) => {
                 value={sec.title}
                 onChange={(title) => update(sec.id, { title })}
                 placeholder="TÍTULO DA SEÇÃO"
-                inputClassName="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-violet-700 focus:outline-none focus:ring-2 focus:ring-violet-300"
+                inputClassName="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-violet-700 dark:text-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-300 dark:focus:ring-violet-500"
               />
               <ItemToolbar
                 index={index}
@@ -147,7 +147,7 @@ export const CustomTab: React.FC<TabProps> = ({ data, onChange }) => {
               value={sec.content}
               onChange={(content) => update(sec.id, { content })}
               placeholder="Conteúdo em texto ou com marcadores..."
-              inputClassName="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-300"
+              inputClassName="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-2 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-violet-300 dark:focus:ring-violet-500"
             />
           </div>
         ))}

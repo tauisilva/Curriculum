@@ -9,6 +9,7 @@ import type { ResumeData } from "./types/resume";
 import { normalizeResume } from "./utils/resume";
 
 const LOCAL_STORAGE_KEY = "cv_builder_user_data_v2";
+const THEME_STORAGE_KEY = "cv_builder_ui_theme";
 
 export default function App() {
   const {
@@ -34,6 +35,13 @@ export default function App() {
   useUndoRedoShortcuts(undo, redo);
 
   const [viewMode, setViewMode] = useState<"both" | "preview">("both");
+  const [darkMode, setDarkMode] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(THEME_STORAGE_KEY) === "dark";
+    } catch {
+      return false;
+    }
+  });
   const [zoom, setZoom] = useState<number>(1);
   const [estimatedPages, setEstimatedPages] = useState<number>(1);
   const [previewMetrics, setPreviewMetrics] = useState({
@@ -71,6 +79,16 @@ export default function App() {
       : 1;
   const effectiveScale = fitScale * zoom;
 
+  // Sync dark mode class on <html>
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", darkMode);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, darkMode ? "dark" : "light");
+    } catch {
+      // ignore storage errors
+    }
+  }, [darkMode]);
+
   // Persist to local storage
   useEffect(() => {
     try {
@@ -81,13 +99,15 @@ export default function App() {
   }, [resumeData]);
 
   return (
-    <div className="app-shell min-h-screen lg:h-screen lg:overflow-hidden bg-linear-to-br from-violet-50 via-rose-50/40 to-sky-50 text-slate-800 flex flex-col font-sans">
+    <div className="app-shell min-h-screen lg:h-screen lg:overflow-hidden bg-linear-to-br from-violet-50 via-rose-50/40 to-sky-50 dark:from-slate-950 dark:via-slate-950 dark:to-indigo-950/60 text-slate-800 dark:text-slate-100 flex flex-col font-sans">
       {/* Top Navigation */}
       <Navbar
         data={resumeData}
         onDataChange={setResumeData}
         viewMode={viewMode}
         setViewMode={setViewMode}
+        darkMode={darkMode}
+        onToggleDarkMode={() => setDarkMode((d) => !d)}
         zoom={zoom}
         setZoom={setZoom}
         canUndo={canUndo}
@@ -117,9 +137,9 @@ export default function App() {
               {/* Page overflow warning */}
               {estimatedPages > 1 && (
                 <output
-                  className="no-print mb-3 w-full max-w-[210mm] bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 flex items-center gap-2.5 text-xs text-amber-900 shadow-xs"
+                  className="no-print mb-3 w-full max-w-[210mm] bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-500/40 rounded-xl px-3.5 py-2.5 flex items-center gap-2.5 text-xs text-amber-900 dark:text-amber-200 shadow-xs"
                 >
-                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                  <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
                   <span>
                     O conteúdo ultrapassou <strong>1 página A4</strong>{" "}
                     (estimado: {estimatedPages} páginas). Para caber em 1 folha,
@@ -171,7 +191,7 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <footer className="no-print shrink-0 border-t border-violet-200/70 bg-white/70 py-2.5 text-center text-xs text-slate-500">
+      <footer className="no-print shrink-0 border-t border-violet-200/70 dark:border-slate-800 bg-white/70 dark:bg-slate-900/80 py-2.5 text-center text-xs text-slate-500 dark:text-slate-400">
         <p>
           Gerador de Currículo Profissional • Seus dados ficam salvos apenas
           neste navegador

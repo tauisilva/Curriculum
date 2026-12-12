@@ -209,7 +209,7 @@ export function OptionGroup<T extends string>({
         className={
           compact
             ? labelClass.sm
-            : "block text-xs font-semibold text-slate-700 mb-2"
+            : "block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-2"
         }
       >
         {legend}
@@ -229,16 +229,16 @@ export function OptionGroup<T extends string>({
               onClick={() => onChange(opt.value)}
               className={`${sizeClass} border font-medium transition-all ${
                 selected
-                  ? "border-violet-400 bg-violet-100/80 text-violet-900 shadow-xs"
-                  : "border-slate-200 bg-white text-slate-600 hover:bg-violet-50/50 hover:border-violet-200"
+                  ? "border-violet-400 dark:border-violet-500 bg-violet-100/80 dark:bg-violet-500/25 text-violet-900 dark:text-white shadow-xs"
+                  : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 text-slate-600 dark:text-slate-300 hover:bg-violet-50/50 dark:hover:bg-slate-800 hover:border-violet-200 dark:hover:border-slate-600"
               }`}
             >
               {opt.description ? (
                 <>
-                  <span className="block text-xs font-bold text-slate-800 mb-0.5">
+                  <span className="block text-xs font-bold text-slate-800 dark:text-white mb-0.5">
                     {opt.label}
                   </span>
-                  <span className="block text-[10px] text-slate-500 leading-snug">
+                  <span className="block text-[10px] text-slate-500 dark:text-slate-400 leading-snug">
                     {opt.description}
                   </span>
                 </>
@@ -264,11 +264,11 @@ export const ToggleRow: React.FC<{
   return (
     <div className="flex items-center justify-between gap-3">
       <label htmlFor={id} className="cursor-pointer">
-        <span className="text-xs font-semibold text-slate-700 block">
+        <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 block">
           {label}
         </span>
         {description && (
-          <span className="text-[11px] text-slate-500">{description}</span>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400">{description}</span>
         )}
       </label>
       <input

@@ -11,6 +11,8 @@ import {
   Sparkles,
   Undo2,
   Redo2,
+  Sun,
+  Moon,
 } from 'lucide-react'
 import type { ResumeData } from '../types/resume'
 import { initialResume } from '../data/initialResume'
@@ -21,6 +23,8 @@ interface NavbarProps {
   onDataChange: (data: ResumeData) => void
   viewMode: 'both' | 'preview'
   setViewMode: (mode: 'both' | 'preview') => void
+  darkMode: boolean
+  onToggleDarkMode: () => void
   zoom: number
   setZoom: React.Dispatch<React.SetStateAction<number>>
   canUndo: boolean
@@ -34,6 +38,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   onDataChange,
   viewMode,
   setViewMode,
+  darkMode,
+  onToggleDarkMode,
   zoom,
   setZoom,
   canUndo,
@@ -99,36 +105,36 @@ export const Navbar: React.FC<NavbarProps> = ({
   }
 
   return (
-    <header className="no-print sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-violet-200/70 px-4 py-3 text-slate-800 shadow-xs">
+    <header className="no-print sticky top-0 z-30 bg-white/85 dark:bg-slate-900/90 backdrop-blur-md border-b border-violet-200/70 dark:border-slate-800 px-4 py-3 text-slate-800 dark:text-slate-100 shadow-xs">
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
         {/* Brand */}
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-linear-to-tr from-violet-400 via-fuchsia-300 to-sky-300 flex items-center justify-center shadow-sm shadow-violet-300/40">
+          <div className="w-9 h-9 rounded-xl bg-linear-to-tr from-violet-400 via-fuchsia-300 to-sky-300 dark:from-violet-600 dark:via-indigo-600 dark:to-sky-500 flex items-center justify-center shadow-sm shadow-violet-300/40 dark:shadow-violet-950/60">
             <Sparkles className="w-5 h-5 text-white" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="font-extrabold text-base tracking-tight text-slate-800 leading-none">
+              <h1 className="font-extrabold text-base tracking-tight text-slate-800 dark:text-white leading-none">
                 CV Builder & Exporter
               </h1>
-              <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 border border-violet-200">
+              <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full bg-violet-100 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-500/30">
                 PDF A4 Ready
               </span>
             </div>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
               Edite, personalize e gere seu PDF profissional
             </p>
           </div>
         </div>
 
         {/* View Mode Controls */}
-        <div className="flex items-center gap-1 bg-violet-50/70 p-1 rounded-xl border border-violet-200/70">
+        <div className="flex items-center gap-1 bg-violet-50/70 dark:bg-slate-950 p-1 rounded-xl border border-violet-200/70 dark:border-slate-800">
           <button
             onClick={() => setViewMode('both')}
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
               viewMode === 'both'
                 ? 'bg-violet-500 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
             title="Editor + Preview"
           >
@@ -140,7 +146,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
               viewMode === 'preview'
                 ? 'bg-violet-500 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
             title="Apenas Pré-visualização A4"
           >
@@ -150,10 +156,10 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Zoom controls for Preview */}
-        <div className="hidden xl:flex items-center gap-1 bg-violet-50/70 px-2 py-1 rounded-lg border border-violet-200/70 text-xs text-slate-700">
+        <div className="hidden xl:flex items-center gap-1 bg-violet-50/70 dark:bg-slate-950/70 px-2 py-1 rounded-lg border border-violet-200/70 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300">
           <button
             onClick={() => setZoom((z) => Math.max(0.6, z - 0.1))}
-            className="p-1 hover:text-violet-700 cursor-pointer transition-colors"
+            className="p-1 hover:text-violet-700 dark:hover:text-white cursor-pointer transition-colors"
             title="Diminuir Zoom"
           >
             <ZoomOut className="w-3.5 h-3.5" />
@@ -161,28 +167,39 @@ export const Navbar: React.FC<NavbarProps> = ({
           <span className="w-10 text-center font-mono">{Math.round(zoom * 100)}%</span>
           <button
             onClick={() => setZoom((z) => Math.min(1.4, z + 0.1))}
-            className="p-1 hover:text-violet-700 cursor-pointer transition-colors"
+            className="p-1 hover:text-violet-700 dark:hover:text-white cursor-pointer transition-colors"
             title="Aumentar Zoom"
           >
             <ZoomIn className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={() => setZoom(1)}
-            className="ml-1 text-[10px] text-slate-500 hover:text-violet-700 underline cursor-pointer"
+            className="ml-1 text-[10px] text-slate-500 dark:text-slate-400 hover:text-violet-700 dark:hover:text-white underline cursor-pointer"
           >
             100%
           </button>
         </div>
 
-        {/* Actions (Undo/Redo, Export PDF, JSON, Reset) */}
+        {/* Actions (Theme, Undo/Redo, Export PDF, JSON, Reset) */}
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onToggleDarkMode}
+            className="p-2 text-slate-600 dark:text-amber-300 hover:text-violet-700 dark:hover:text-amber-200 bg-white dark:bg-slate-800/90 hover:bg-violet-50 dark:hover:bg-slate-700 rounded-lg transition-colors border border-slate-200 dark:border-slate-700 cursor-pointer"
+            title={darkMode ? 'Mudar para Tema Pastel Claro' : 'Mudar para Tema Escuro'}
+            aria-label={darkMode ? 'Ativar tema claro' : 'Ativar tema escuro'}
+            aria-pressed={darkMode}
+          >
+            {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
+
           {/* Undo / Redo */}
           <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={onUndo}
               disabled={!canUndo}
-              className="p-2 text-slate-600 hover:text-violet-700 bg-white hover:bg-violet-50 rounded-lg transition-colors border border-slate-200 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+              className="p-2 text-slate-600 dark:text-slate-300 hover:text-violet-700 dark:hover:text-white bg-white dark:bg-slate-800/80 hover:bg-violet-50 dark:hover:bg-slate-700 rounded-lg transition-colors border border-slate-200 dark:border-slate-700 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
               title="Desfazer (Ctrl + Z)"
               aria-label="Desfazer"
             >
@@ -192,7 +209,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               onClick={onRedo}
               disabled={!canRedo}
-              className="p-2 text-slate-600 hover:text-violet-700 bg-white hover:bg-violet-50 rounded-lg transition-colors border border-slate-200 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+              className="p-2 text-slate-600 dark:text-slate-300 hover:text-violet-700 dark:hover:text-white bg-white dark:bg-slate-800/80 hover:bg-violet-50 dark:hover:bg-slate-700 rounded-lg transition-colors border border-slate-200 dark:border-slate-700 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
               title="Refazer (Ctrl + Y / Ctrl + Shift + Z)"
               aria-label="Refazer"
             >
@@ -204,14 +221,14 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="flex items-center gap-1">
             <button
               onClick={handleExportJSON}
-              className="p-2 text-slate-600 hover:text-violet-700 bg-white hover:bg-violet-50 rounded-lg transition-colors border border-slate-200 cursor-pointer"
+              className="p-2 text-slate-600 dark:text-slate-300 hover:text-violet-700 dark:hover:text-white bg-white dark:bg-slate-800/80 hover:bg-violet-50 dark:hover:bg-slate-700 rounded-lg transition-colors border border-slate-200 dark:border-slate-700 cursor-pointer"
               title="Salvar Backup (.json)"
             >
               <FileJson className="w-4 h-4" />
             </button>
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="p-2 text-slate-600 hover:text-violet-700 bg-white hover:bg-violet-50 rounded-lg transition-colors border border-slate-200 cursor-pointer"
+              className="p-2 text-slate-600 dark:text-slate-300 hover:text-violet-700 dark:hover:text-white bg-white dark:bg-slate-800/80 hover:bg-violet-50 dark:hover:bg-slate-700 rounded-lg transition-colors border border-slate-200 dark:border-slate-700 cursor-pointer"
               title="Carregar Arquivo (.json)"
             >
               <Upload className="w-4 h-4" />
@@ -225,7 +242,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             />
             <button
               onClick={handleReset}
-              className="p-2 text-slate-600 hover:text-rose-600 bg-white hover:bg-rose-50 rounded-lg transition-colors border border-slate-200 cursor-pointer"
+              className="p-2 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-300 bg-white dark:bg-slate-800/80 hover:bg-rose-50 dark:hover:bg-slate-700 rounded-lg transition-colors border border-slate-200 dark:border-slate-700 cursor-pointer"
               title="Restaurar Modelo Padrão"
             >
               <RotateCcw className="w-4 h-4" />

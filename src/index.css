@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   * {
@@ -40,6 +41,16 @@
   background: rgba(139, 92, 246, 0.45);
 }
 
+.dark ::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.7);
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.35);
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(167, 139, 250, 0.55);
+}
+
 /* Screen A4 sheet simulation */
 .a4-preview-container {
   width: 100%;
@@ -57,6 +68,10 @@
   box-shadow: 0 20px 45px -15px rgba(109, 40, 217, 0.14), 0 0 0 1px rgba(167, 139, 250, 0.2);
   position: relative;
   transition: box-shadow 0.2s ease-in-out, padding 0.2s ease-in-out;
+}
+
+.dark .resume-paper {
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
 @media screen and (max-width: 900px) {

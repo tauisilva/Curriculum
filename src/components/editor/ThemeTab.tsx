@@ -27,7 +27,7 @@ const presetColors = [
 ]
 
 const Divider: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="pt-3 border-t border-slate-100">{children}</div>
+  <div className="pt-3 border-t border-slate-100 dark:border-slate-800">{children}</div>
 )
 
 export const ThemeTab: React.FC<TabProps> = ({ data, onChange }) => {
@@ -128,7 +128,7 @@ export const ThemeTab: React.FC<TabProps> = ({ data, onChange }) => {
 
       <Divider>
         <fieldset className="space-y-2">
-          <legend className="block text-xs font-semibold text-slate-700 mb-2">
+          <legend className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-2">
             Cor de Destaque dos Títulos & Detalhes
           </legend>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -142,12 +142,12 @@ export const ThemeTab: React.FC<TabProps> = ({ data, onChange }) => {
                   onClick={() => set('primaryColor')(color.value)}
                   className={`flex items-center gap-2 p-2 rounded-lg border text-xs font-medium transition-all ${
                     isSelected
-                      ? 'border-violet-400 bg-violet-100/70 text-violet-900 shadow-xs'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-violet-50/50'
+                      ? 'border-violet-400 dark:border-violet-500 bg-violet-100/70 dark:bg-violet-500/25 text-violet-900 dark:text-white shadow-xs'
+                      : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 hover:bg-violet-50/50 dark:hover:bg-slate-800'
                   }`}
                 >
                   <span
-                    className="w-3.5 h-3.5 rounded-full ring-1 ring-black/10 shrink-0"
+                    className="w-3.5 h-3.5 rounded-full ring-1 ring-black/10 dark:ring-white/25 shrink-0"
                     style={{ backgroundColor: color.value }}
                   />
                   <span className="truncate">{color.label}</span>
@@ -155,8 +155,8 @@ export const ThemeTab: React.FC<TabProps> = ({ data, onChange }) => {
               )
             })}
           </div>
-          <div className="flex items-center gap-2 mt-2 pt-2 border-t border-slate-100">
-            <label htmlFor={colorInputId} className="text-xs text-slate-600">
+          <div className="flex items-center gap-2 mt-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <label htmlFor={colorInputId} className="text-xs text-slate-600 dark:text-slate-400">
               Cor personalizada (Hex):
             </label>
             <input
@@ -164,9 +164,9 @@ export const ThemeTab: React.FC<TabProps> = ({ data, onChange }) => {
               type="color"
               value={theme.primaryColor}
               onChange={(e) => set('primaryColor')(e.target.value)}
-              className="w-7 h-7 bg-transparent cursor-pointer rounded border border-slate-300"
+              className="w-7 h-7 bg-transparent cursor-pointer rounded border border-slate-300 dark:border-slate-700"
             />
-            <span className="text-xs font-mono text-slate-700">{theme.primaryColor}</span>
+            <span className="text-xs font-mono text-slate-700 dark:text-slate-300">{theme.primaryColor}</span>
           </div>
         </fieldset>
       </Divider>

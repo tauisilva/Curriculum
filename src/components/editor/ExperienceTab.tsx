@@ -43,9 +43,9 @@ export const ExperienceTab: React.FC<TabProps> = ({ data, onChange }) => {
           return (
             <div
               key={exp.id}
-              className="bg-violet-50/35 border border-violet-200/70 rounded-xl overflow-hidden transition-all"
+              className="bg-violet-50/35 dark:bg-slate-800/70 border border-violet-200/70 dark:border-slate-700 rounded-xl overflow-hidden transition-all"
             >
-              <div className="p-2 pl-3 bg-violet-50/70 flex items-center gap-2">
+              <div className="p-2 pl-3 bg-violet-50/70 dark:bg-slate-800 flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setExpandedId(isExpanded ? null : exp.id)}
@@ -54,17 +54,17 @@ export const ExperienceTab: React.FC<TabProps> = ({ data, onChange }) => {
                   className="flex-1 min-w-0 flex items-center justify-between gap-2 text-left py-1"
                 >
                   <span className="flex flex-col min-w-0">
-                    <span className="text-sm font-bold text-slate-800 truncate">
+                    <span className="text-sm font-bold text-slate-800 dark:text-white truncate">
                       {exp.role || 'Cargo não informado'}
                     </span>
-                    <span className="text-xs text-slate-500 truncate">
+                    <span className="text-xs text-slate-500 dark:text-slate-400 truncate">
                       {exp.company} • {exp.period}
                     </span>
                   </span>
                   {isExpanded ? (
-                    <ChevronUp className="w-4 h-4 text-slate-500 shrink-0" />
+                    <ChevronUp className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
                   ) : (
-                    <ChevronDown className="w-4 h-4 text-slate-500 shrink-0" />
+                    <ChevronDown className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
                   )}
                 </button>
                 <ItemToolbar
@@ -77,7 +77,7 @@ export const ExperienceTab: React.FC<TabProps> = ({ data, onChange }) => {
               </div>
 
               {isExpanded && (
-                <div id={panelId} className="p-4 space-y-3 border-t border-violet-200/70 bg-white">
+                <div id={panelId} className="p-4 space-y-3 border-t border-violet-200/70 dark:border-slate-700 bg-white dark:bg-slate-900/50">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <TextField
                       size="sm"
@@ -101,10 +101,10 @@ export const ExperienceTab: React.FC<TabProps> = ({ data, onChange }) => {
                     />
                   </div>
 
-                  <fieldset className="space-y-2 pt-2 border-t border-slate-100">
+                  <fieldset className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                     <legend className="sr-only">Realizações & Responsabilidades</legend>
                     <div className="flex justify-between items-center">
-                      <span className="text-[11px] font-medium text-slate-600" aria-hidden="true">
+                      <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400" aria-hidden="true">
                         Realizações & Responsabilidades (Marcadores)
                       </span>
                       <button
@@ -115,7 +115,7 @@ export const ExperienceTab: React.FC<TabProps> = ({ data, onChange }) => {
                             { id: createId(), text: 'Nova responsabilidade ou conquista' },
                           ])
                         }
-                        className="text-[11px] text-violet-600 hover:text-violet-800 flex items-center gap-1 font-semibold"
+                        className="text-[11px] text-violet-600 dark:text-violet-400 hover:text-violet-800 dark:hover:text-violet-300 flex items-center gap-1 font-semibold"
                       >
                         <Plus className="w-3 h-3" /> Adicionar Marcador
                       </button>
@@ -139,7 +139,7 @@ export const ExperienceTab: React.FC<TabProps> = ({ data, onChange }) => {
                               exp.bullets.map((b) => (b.id === bullet.id ? { ...b, text } : b))
                             )
                           }
-                          inputClassName="w-full bg-violet-50/30 border border-slate-200 rounded-lg p-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-300 leading-snug"
+                          inputClassName="w-full bg-violet-50/30 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-1.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-violet-300 dark:focus:ring-violet-500 leading-snug"
                         />
                         <div className="flex flex-col">
                           <button

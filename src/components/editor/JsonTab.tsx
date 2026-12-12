@@ -93,11 +93,11 @@ export const JsonTab: React.FC<TabProps> = ({ data, onChange }) => {
   }
 
   const actionBtn =
-    'flex items-center gap-1.5 text-xs bg-white hover:bg-violet-50 text-slate-700 px-2.5 py-1.5 rounded-lg border border-slate-200 transition-colors font-medium'
+    'flex items-center gap-1.5 text-xs bg-white dark:bg-slate-800 hover:bg-violet-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 transition-colors font-medium'
 
   return (
     <div className="space-y-3">
-      <p className="text-xs text-slate-600">
+      <p className="text-xs text-slate-600 dark:text-slate-400">
         Cole, edite, copie, importe ou exporte os dados completos do currículo em formato JSON.
       </p>
 
@@ -144,13 +144,13 @@ export const JsonTab: React.FC<TabProps> = ({ data, onChange }) => {
       {error && (
         <p
           role="alert"
-          className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"
+          className="text-xs text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 rounded-lg px-3 py-2"
         >
           {error}
         </p>
       )}
       {status && (
-        <output className="block text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+        <output className="block text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 rounded-lg px-3 py-2">
           {status}
         </output>
       )}
@@ -166,7 +166,7 @@ export const JsonTab: React.FC<TabProps> = ({ data, onChange }) => {
           spellCheck={false}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-300 leading-relaxed"
+          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-xs font-mono text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-violet-300 dark:focus:ring-violet-500 leading-relaxed"
           placeholder='{ "personalInfo": { ... } }'
         />
       </div>

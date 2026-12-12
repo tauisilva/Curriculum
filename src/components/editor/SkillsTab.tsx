@@ -22,7 +22,7 @@ export const SkillsTab: React.FC<TabProps> = ({ data, onChange }) => {
         title="Categorias de Habilidades"
         action={<AddButton onClick={add}>Adicionar Categoria</AddButton>}
       />
-      <p className="text-[11px] text-slate-500">
+      <p className="text-[11px] text-slate-500 dark:text-slate-400">
         Separe as tecnologias por vírgula. No estilo "Tags", cada item vira um chip.
       </p>
 
@@ -37,7 +37,7 @@ export const SkillsTab: React.FC<TabProps> = ({ data, onChange }) => {
                 value={cat.name}
                 onChange={(name) => update(cat.id, { name })}
                 placeholder="Ex: Linguagens & Backend"
-                inputClassName="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-violet-700 focus:outline-none focus:ring-2 focus:ring-violet-300"
+                inputClassName="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-violet-700 dark:text-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-300 dark:focus:ring-violet-500"
               />
               <ItemToolbar
                 index={index}
@@ -54,7 +54,7 @@ export const SkillsTab: React.FC<TabProps> = ({ data, onChange }) => {
               value={cat.skills}
               onChange={(skills) => update(cat.id, { skills })}
               placeholder="Java, Spring Boot, C#, Docker..."
-              inputClassName="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-300"
+              inputClassName="w-full bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-lg p-2 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-violet-300 dark:focus:ring-violet-500"
             />
           </div>
         ))}
