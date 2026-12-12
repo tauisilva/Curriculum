@@ -9,6 +9,7 @@ import {
   SectionHeading,
   TextAreaField,
   TextField,
+  ToggleRow,
 } from './ui'
 import { cardClass, type TabProps } from './shared'
 
@@ -146,9 +147,17 @@ export const CustomTab: React.FC<TabProps> = ({ data, onChange }) => {
               label="Conteúdo"
               value={sec.content}
               onChange={(content) => update(sec.id, { content })}
-              placeholder="Conteúdo em texto ou com marcadores..."
+              placeholder="Conteúdo em texto ou uma linha por item..."
               inputClassName="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-2 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-violet-300 dark:focus:ring-violet-500"
             />
+            <div className="pt-1">
+              <ToggleRow
+                label="Exibir itens como lista (•)"
+                description="Cada linha vira um marcador • automaticamente no currículo"
+                checked={!!sec.asList}
+                onChange={(asList) => update(sec.id, { asList })}
+              />
+            </div>
           </div>
         ))}
         {list.length === 0 && (

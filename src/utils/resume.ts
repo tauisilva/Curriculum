@@ -93,6 +93,7 @@ export function normalizeResume(raw: unknown): ResumeData | null {
       title: asString(s.title),
       content: asString(s.content),
       hidden: s.hidden === true,
+      asList: s.asList === true,
     })),
     language: raw.language === 'en' ? 'en' : 'pt',
     sections,

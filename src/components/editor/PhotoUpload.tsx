@@ -155,8 +155,9 @@ export const PhotoUpload: React.FC<TabProps> = ({ data, onChange }) => {
             legend="Tamanho"
             value={photoSize}
             onChange={(v) => updateTheme('photoSize', v)}
-            gridClassName="grid grid-cols-3 gap-1"
+            gridClassName="grid grid-cols-4 gap-1"
             options={[
+              { value: 'xs', label: 'PP' },
               { value: 'small', label: 'P' },
               { value: 'medium', label: 'M' },
               { value: 'large', label: 'G' },

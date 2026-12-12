@@ -7,6 +7,7 @@ import type {
   FontSizeChoice,
   HeaderAlignment,
   LayoutTemplate,
+  ScaleChoice,
   SectionTitleStyle,
   SkillsDisplayStyle,
   ThemeSettings,
@@ -198,6 +199,31 @@ export const ThemeTab: React.FC<TabProps> = ({ data, onChange }) => {
             { value: 'large', label: 'Grande (10.5pt)' },
           ]}
         />
+      </Divider>
+
+      <Divider>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <OptionGroup<ScaleChoice>
+            legend="Tamanho do Nome & Cargo"
+            value={theme.headerNameSize || 'normal'}
+            onChange={set('headerNameSize')}
+            options={[
+              { value: 'small', label: 'Menor' },
+              { value: 'normal', label: 'Padrão' },
+              { value: 'large', label: 'Maior' },
+            ]}
+          />
+          <OptionGroup<ScaleChoice>
+            legend="Fonte dos Dados de Contato"
+            value={theme.contactFontSize || 'normal'}
+            onChange={set('contactFontSize')}
+            options={[
+              { value: 'small', label: 'Pequena' },
+              { value: 'normal', label: 'Padrão' },
+              { value: 'large', label: 'Grande' },
+            ]}
+          />
+        </div>
       </Divider>
 
       <Divider>

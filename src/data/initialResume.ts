@@ -93,5 +93,7 @@ export const initialResume: ResumeData = {
     showPhoto: true,
     photoShape: 'circle',
     photoSize: 'medium',
+    headerNameSize: 'normal',
+    contactFontSize: 'normal',
   },
 }

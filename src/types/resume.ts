@@ -45,6 +45,7 @@ export interface CustomSectionItem {
   title: string
   content: string
   hidden?: boolean
+  asList?: boolean
 }
 
 /** Seções fixas do currículo (as seções extras têm configuração própria). */
@@ -73,7 +74,8 @@ export type FontFamilyChoice = 'sans' | 'roboto' | 'outfit' | 'serif' | 'mono'
 export type FontSizeChoice = 'compact' | 'base' | 'large'
 export type DensityChoice = 'compact' | 'normal' | 'spacious'
 export type PhotoShape = 'circle' | 'rounded' | 'square'
-export type PhotoSize = 'small' | 'medium' | 'large'
+export type PhotoSize = 'xs' | 'small' | 'medium' | 'large'
+export type ScaleChoice = 'small' | 'normal' | 'large'
 
 export interface ThemeSettings {
   primaryColor: string
@@ -90,6 +92,8 @@ export interface ThemeSettings {
   showPhoto: boolean
   photoShape: PhotoShape
   photoSize: PhotoSize
+  headerNameSize?: ScaleChoice
+  contactFontSize?: ScaleChoice
 }
 
 export interface ResumeData {

@@ -1,7 +1,7 @@
 import { ExternalLink, Globe, Mail, MapPin, Phone } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 import { getSectionTitle } from "../data/sectionTitles";
-import type { ResumeData } from "../types/resume";
+import type { CustomSectionItem, ResumeData } from "../types/resume";
 
 interface ResumePreviewProps {
   data: ResumeData;
@@ -123,12 +123,66 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
   }[theme.fontSize || "base"];
 
   const hasPhoto = !!personalInfo.photo && theme.showPhoto !== false;
-  const photoSizeMm = { small: 22, medium: 28, large: 34 }[
+  const photoSizeMm = { xs: 18, small: 22, medium: 28, large: 34 }[
     theme.photoSize || "medium"
   ];
   const photoRadius = { circle: "9999px", rounded: "14%", square: "3px" }[
     theme.photoShape || "circle"
   ];
+
+  const headerNameClass = {
+    small: "text-[19pt]",
+    normal: "text-[23pt]",
+    large: "text-[27pt]",
+  }[theme.headerNameSize || "normal"];
+
+  const headerRoleClass = {
+    small: "text-[9.5pt]",
+    normal: "text-[11pt]",
+    large: "text-[12.5pt]",
+  }[theme.headerNameSize || "normal"];
+
+  const contactTextClass = {
+    small: "text-[7.5pt]",
+    normal: "text-[8.5pt]",
+    large: "text-[9.5pt]",
+  }[theme.contactFontSize || "normal"];
+
+  const renderCustomContent = (sec: CustomSectionItem, compact = false) => {
+    const textSize = compact ? "text-[8.5pt]" : "";
+    if (sec.asList) {
+      const seen = new Map<string, number>();
+      const items = sec.content
+        .split(/\r?\n/)
+        .map((line) => line.trim().replace(/^[•\-*]\s*/, ""))
+        .filter(Boolean)
+        .map((line) => {
+          const count = seen.get(line) ?? 0;
+          seen.set(line, count + 1);
+          return { key: `${sec.id}-${line}-${count}`, text: line };
+        });
+
+      return (
+        <ul
+          className={`list-disc list-outside pl-4 text-slate-700 ${textSize} ${spacingClasses.bulletGap}`}
+        >
+          {items.map((item) => (
+            <li key={item.key} className="pl-1 leading-snug">
+              {item.text}
+            </li>
+          ))}
+        </ul>
+      );
+    }
+
+    return (
+      <div
+        className={`text-slate-700 leading-snug whitespace-pre-line ${textSize} ${compact ? "" : "pl-1"}`}
+      >
+        {sec.content}
+      </div>
+    );
+  };
 
   const renderPhoto = (scale = 1, extraClass = "") =>
     hasPhoto ? (
@@ -227,7 +281,7 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
 
     if (orientation === "stacked") {
       return (
-        <div className="space-y-1.5 text-[8.5pt] text-slate-600">
+        <div className={`space-y-1.5 ${contactTextClass} text-slate-600`}>
           {personalInfo.location && (
             <div className="flex items-center gap-2">
               {withIcons && (
@@ -332,7 +386,7 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
       <div
         className={`flex flex-wrap items-center ${
           justify === "center" ? "justify-center" : "justify-start"
-        } gap-x-2.5 gap-y-1 text-[8.5pt] text-slate-600`}
+        } gap-x-2.5 gap-y-1 ${contactTextClass} text-slate-600`}
       >
         {personalInfo.location && (
           <span className="inline-flex items-center gap-1">
@@ -659,12 +713,12 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
           <div className="flex items-center gap-4 min-w-0">
             {renderPhoto()}
             <div className="min-w-0">
-              <h1 className="text-[23pt] font-extrabold tracking-tight text-slate-900 mb-0.5 leading-tight">
+              <h1 className={`${headerNameClass} font-extrabold tracking-tight text-slate-900 mb-0.5 leading-tight`}>
                 {personalInfo.fullName || "Seu Nome Completo"}
               </h1>
               {personalInfo.roleTitle && (
                 <p
-                  className="text-[11pt] font-semibold tracking-wide mb-1"
+                  className={`${headerRoleClass} font-semibold tracking-wide mb-1`}
                   style={{ color: theme.primaryColor }}
                 >
                   {personalInfo.roleTitle}
@@ -684,12 +738,12 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
         >
           {renderPhoto()}
           <div className="min-w-0 flex-1">
-            <h1 className="text-[23pt] font-extrabold tracking-tight text-slate-900 mb-0.5 leading-tight">
+            <h1 className={`${headerNameClass} font-extrabold tracking-tight text-slate-900 mb-0.5 leading-tight`}>
               {personalInfo.fullName || "Seu Nome Completo"}
             </h1>
             {personalInfo.roleTitle && (
               <p
-                className="text-[11pt] font-semibold tracking-wide mb-1"
+                className={`${headerRoleClass} font-semibold tracking-wide mb-1`}
                 style={{ color: theme.primaryColor }}
               >
                 {personalInfo.roleTitle}
@@ -708,12 +762,12 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
         {hasPhoto && (
           <div className="flex justify-center mb-2">{renderPhoto()}</div>
         )}
-        <h1 className="text-[23pt] font-extrabold tracking-tight text-slate-900 mb-0.5 leading-tight">
+        <h1 className={`${headerNameClass} font-extrabold tracking-tight text-slate-900 mb-0.5 leading-tight`}>
           {personalInfo.fullName || "Seu Nome Completo"}
         </h1>
         {personalInfo.roleTitle && (
           <p
-            className="text-[11pt] font-semibold tracking-wide mb-1"
+            className={`${headerRoleClass} font-semibold tracking-wide mb-1`}
             style={{ color: theme.primaryColor }}
           >
             {personalInfo.roleTitle}
@@ -803,9 +857,7 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
               className={`${spacingClasses.sectionGap} page-break-avoid`}
             >
               {renderSectionTitle(sec.title)}
-              <div className="text-slate-700 leading-snug whitespace-pre-line pl-1">
-                {sec.content}
-              </div>
+              {renderCustomContent(sec)}
             </section>
           ))}
         </>
@@ -847,9 +899,7 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
             {visibleCustomSections.map((sec) => (
               <div key={sec.id}>
                 {renderSectionTitle(sec.title)}
-                <div className="text-[8.5pt] text-slate-700 whitespace-pre-line leading-snug">
-                  {sec.content}
-                </div>
+                {renderCustomContent(sec, true)}
               </div>
             ))}
           </div>
@@ -858,12 +908,12 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
             <div
               className={`resume-header text-left ${spacingClasses.headerMargin} border-b pb-3 border-slate-100`}
             >
-              <h1 className="text-[25pt] font-extrabold tracking-tight text-slate-900 leading-tight">
+              <h1 className={`${headerNameClass} font-extrabold tracking-tight text-slate-900 leading-tight`}>
                 {personalInfo.fullName || "Seu Nome Completo"}
               </h1>
               {personalInfo.roleTitle && (
                 <p
-                  className="text-[11pt] font-bold tracking-wide mt-0.5"
+                  className={`${headerRoleClass} font-bold tracking-wide mt-0.5`}
                   style={{ color: theme.primaryColor }}
                 >
                   {personalInfo.roleTitle}
@@ -936,12 +986,12 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
           >
             {renderPhoto(1.05)}
             <div className="min-w-0 flex-1">
-              <h1 className="text-[22pt] font-extrabold tracking-tight text-slate-900 mb-0.5 leading-tight">
+              <h1 className={`${headerNameClass} font-extrabold tracking-tight text-slate-900 mb-0.5 leading-tight`}>
                 {personalInfo.fullName || "Seu Nome Completo"}
               </h1>
               {personalInfo.roleTitle && (
                 <p
-                  className="text-[11pt] font-semibold tracking-wide mb-1.5"
+                  className={`${headerRoleClass} font-semibold tracking-wide mb-1.5`}
                   style={{ color: theme.primaryColor }}
                 >
                   {personalInfo.roleTitle}
@@ -1023,9 +1073,7 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
               className={`${spacingClasses.sectionGap} page-break-avoid`}
             >
               {renderSectionTitle(sec.title)}
-              <div className="text-slate-700 leading-snug whitespace-pre-line pl-1">
-                {sec.content}
-              </div>
+              {renderCustomContent(sec)}
             </section>
           ))}
         </>
@@ -1045,12 +1093,12 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
             <div className="flex items-center gap-4 min-w-0 flex-1">
               {renderPhoto()}
               <div className="min-w-0 flex-1">
-                <h1 className="text-[23pt] font-extrabold tracking-tight text-slate-900 leading-tight">
+                <h1 className={`${headerNameClass} font-extrabold tracking-tight text-slate-900 leading-tight`}>
                   {personalInfo.fullName || "Seu Nome Completo"}
                 </h1>
                 {personalInfo.roleTitle && (
                   <p
-                    className="text-[11pt] font-semibold tracking-wide mb-1.5"
+                    className={`${headerRoleClass} font-semibold tracking-wide mb-1.5`}
                     style={{ color: theme.primaryColor }}
                   >
                     {personalInfo.roleTitle}
@@ -1128,9 +1176,7 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
               {visibleCustomSections.map((sec) => (
                 <section key={sec.id} className="page-break-avoid">
                   {renderSectionTitle(sec.title)}
-                  <div className="text-[8.5pt] text-slate-700 leading-snug whitespace-pre-line">
-                    {sec.content}
-                  </div>
+                  {renderCustomContent(sec, true)}
                 </section>
               ))}
             </div>
@@ -1250,9 +1296,7 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
               className={`${spacingClasses.sectionGap} page-break-avoid`}
             >
               {renderSectionTitle(sec.title)}
-              <div className="text-slate-700 leading-snug whitespace-pre-line pl-1">
-                {sec.content}
-              </div>
+              {renderCustomContent(sec)}
             </section>
           ))}
         </>
@@ -1269,12 +1313,12 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
           style={{ borderColor: theme.primaryColor }}
         >
           <div className="min-w-0 flex-1">
-            <h1 className="text-[26pt] font-black tracking-tight text-slate-950 mb-0.5 leading-none">
+            <h1 className={`${headerNameClass} font-black tracking-tight text-slate-950 mb-0.5 leading-none`}>
               {personalInfo.fullName || "Seu Nome Completo"}
             </h1>
             {personalInfo.roleTitle && (
               <p
-                className="text-[11pt] font-medium tracking-wider uppercase mb-2"
+                className={`${headerRoleClass} font-medium tracking-wider uppercase mb-2`}
                 style={{ color: theme.primaryColor }}
               >
                 {personalInfo.roleTitle}
@@ -1346,9 +1390,7 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
             className={`${spacingClasses.sectionGap} page-break-avoid`}
           >
             {renderSectionTitle(sec.title)}
-            <div className="text-slate-700 leading-snug whitespace-pre-line pl-1">
-              {sec.content}
-            </div>
+            {renderCustomContent(sec)}
           </section>
         ))}
       </>
