@@ -75,7 +75,7 @@ export default function App() {
   const isA4Desktop = previewMetrics.paperWidth >= 700;
   const fitScale =
     isA4Desktop && previewMetrics.hostWidth > 0
-      ? Math.min(1, (previewMetrics.hostWidth - 16) / previewMetrics.paperWidth)
+      ? Math.min(1, (previewMetrics.hostWidth - 24) / previewMetrics.paperWidth)
       : 1;
   const effectiveScale = fitScale * zoom;
 
@@ -118,17 +118,17 @@ export default function App() {
 
       {/* Main Workspace */}
       <main className="app-main flex-1 min-h-0 max-w-[1700px] w-full mx-auto p-3 sm:p-4 md:p-5 print:p-0 print:m-0 print:max-w-none print:w-full">
-        <div className="app-workspace grid grid-cols-1 lg:grid-cols-12 gap-5 lg:h-full items-start print:block print:w-full print:m-0 print:p-0">
+        <div className="app-workspace grid grid-cols-1 lg:grid-cols-12 gap-5 lg:h-full min-h-0 items-stretch print:block print:w-full print:m-0 print:p-0">
           {/* Editor Column */}
           {viewMode === "both" && (
-            <div className="no-print lg:col-span-5 xl:col-span-5 lg:h-full lg:overflow-y-auto lg:pr-1.5">
+            <div className="no-print lg:col-span-5 xl:col-span-5 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pr-1.5">
               <ResumeEditor data={resumeData} onChange={setResumeData} />
             </div>
           )}
 
           {/* Preview Column */}
           <div
-            className={`app-preview-column flex flex-col items-center lg:h-full lg:overflow-y-auto lg:pr-1.5 ${
+            className={`app-preview-column flex flex-col items-center lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pr-1.5 ${
               viewMode === "both"
                 ? "lg:col-span-7 xl:col-span-7"
                 : "lg:col-span-12 w-full"
@@ -152,15 +152,17 @@ export default function App() {
               {/* Zoom container */}
               <div
                 ref={previewHostRef}
-                className="a4-preview-container overflow-x-auto w-full py-2"
+                className={`a4-preview-container w-full py-2 ${
+                  zoom > 1 ? "overflow-x-auto" : "overflow-hidden"
+                }`}
               >
                 <div
                   style={
                     isA4Desktop
                       ? {
-                          width: `${previewMetrics.paperWidth * effectiveScale}px`,
+                          width: `${Math.floor(previewMetrics.paperWidth * effectiveScale)}px`,
                           height: previewMetrics.paperHeight
-                            ? `${previewMetrics.paperHeight * effectiveScale}px`
+                            ? `${Math.ceil(previewMetrics.paperHeight * effectiveScale)}px`
                             : undefined,
                           margin: "0 auto",
                         }
