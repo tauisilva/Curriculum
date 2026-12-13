@@ -1,4 +1,9 @@
-import type { ResumeData, ResumeLanguage, SectionKey } from '../types/resume'
+import type {
+  OrderableSectionKey,
+  ResumeData,
+  ResumeLanguage,
+  SectionKey,
+} from '../types/resume'
 
 type TitleKey = SectionKey | 'contact'
 export type TitleVariant = 'full' | 'short'
@@ -32,6 +37,14 @@ export const SECTION_LABELS: Record<SectionKey, string> = {
 }
 
 export const SECTION_KEYS: SectionKey[] = ['summary', 'skills', 'experience', 'education']
+
+export const DEFAULT_SECTION_ORDER: readonly OrderableSectionKey[] = [
+  'summary',
+  'skills',
+  'experience',
+  'education',
+  'custom',
+]
 
 /** Retorna o título exibido de uma seção (personalizado ou padrão do idioma). */
 export function getSectionTitle(

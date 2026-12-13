@@ -1,7 +1,18 @@
 import { ExternalLink, Globe, Mail, MapPin, Phone } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
-import { getSectionTitle } from "../data/sectionTitles";
-import type { CustomSectionItem, ResumeData } from "../types/resume";
+import {
+  DEFAULT_SECTION_ORDER,
+  getSectionTitle,
+  type TitleVariant,
+} from "../data/sectionTitles";
+import type {
+  BulletItem,
+  CustomSectionItem,
+  LayoutTemplate,
+  OrderableSectionKey,
+  ResumeData,
+} from "../types/resume";
+import { normalizeExternalUrl, normalizeHexColor } from "../utils/resume";
 
 interface ResumePreviewProps {
   data: ResumeData;
@@ -20,8 +31,12 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
     education,
     customSections,
     sections,
-    theme,
+    theme: rawTheme,
   } = data;
+  const theme = {
+    ...rawTheme,
+    primaryColor: normalizeHexColor(rawTheme.primaryColor),
+  };
 
   const paperRef = useRef<HTMLDivElement>(null);
   const [pageMetrics, setPageMetrics] = useState({ pages: 1, pageHeightPx: 0 });
@@ -278,6 +293,9 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
     justify: "center" | "start" = "center",
   ) => {
     const withIcons = theme.showContactIcons;
+    const linkedinHref = normalizeExternalUrl(personalInfo.linkedinUrl);
+    const githubHref = normalizeExternalUrl(personalInfo.githubUrl);
+    const portfolioHref = normalizeExternalUrl(personalInfo.portfolioUrl ?? "");
 
     if (orientation === "stacked") {
       return (
@@ -313,7 +331,7 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
                 />
               )}
               <a
-                href={`mailto:${personalInfo.email}`}
+                href={`mailto:${personalInfo.email.trim()}`}
                 style={{ color: theme.primaryColor }}
                 className="hover:underline font-medium break-all"
               >
@@ -321,7 +339,7 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
               </a>
             </div>
           )}
-          {personalInfo.linkedinUrl && (
+          {linkedinHref && (
             <div className="flex items-center gap-2">
               {withIcons && (
                 <ExternalLink
@@ -330,7 +348,7 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
                 />
               )}
               <a
-                href={personalInfo.linkedinUrl}
+                href={linkedinHref}
                 target="_blank"
                 rel="noreferrer"
                 style={{ color: theme.primaryColor }}
@@ -340,7 +358,7 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
               </a>
             </div>
           )}
-          {personalInfo.githubUrl && (
+          {githubHref && (
             <div className="flex items-center gap-2">
               {withIcons && (
                 <ExternalLink
@@ -349,7 +367,7 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
                 />
               )}
               <a
-                href={personalInfo.githubUrl}
+                href={githubHref}
                 target="_blank"
                 rel="noreferrer"
                 style={{ color: theme.primaryColor }}
@@ -359,7 +377,7 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
               </a>
             </div>
           )}
-          {personalInfo.portfolioUrl && (
+          {portfolioHref && (
             <div className="flex items-center gap-2">
               {withIcons && (
                 <Globe
@@ -368,7 +386,7 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
                 />
               )}
               <a
-                href={personalInfo.portfolioUrl}
+                href={portfolioHref}
                 target="_blank"
                 rel="noreferrer"
                 style={{ color: theme.primaryColor }}
@@ -382,13 +400,12 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
       );
     }
 
-    return (
-      <div
-        className={`flex flex-wrap items-center ${
-          justify === "center" ? "justify-center" : "justify-start"
-        } gap-x-2.5 gap-y-1 ${contactTextClass} text-slate-600`}
-      >
-        {personalInfo.location && (
+    const inlineItems: { key: string; node: React.ReactNode }[] = [];
+
+    if (personalInfo.location) {
+      inlineItems.push({
+        key: "location",
+        node: (
           <span className="inline-flex items-center gap-1">
             {withIcons && (
               <MapPin
@@ -398,12 +415,13 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
             )}
             {personalInfo.location}
           </span>
-        )}
-
-        {personalInfo.location && personalInfo.phone && !withIcons && (
-          <span className="text-slate-300">|</span>
-        )}
-        {personalInfo.phone && (
+        ),
+      });
+    }
+    if (personalInfo.phone) {
+      inlineItems.push({
+        key: "phone",
+        node: (
           <span className="inline-flex items-center gap-1">
             {withIcons && (
               <Phone
@@ -413,94 +431,113 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
             )}
             {personalInfo.phone}
           </span>
-        )}
-
-        {(personalInfo.phone || personalInfo.location) &&
-          personalInfo.email &&
-          !withIcons && <span className="text-slate-300">|</span>}
-        {personalInfo.email && (
+        ),
+      });
+    }
+    if (personalInfo.email) {
+      inlineItems.push({
+        key: "email",
+        node: (
           <span className="inline-flex items-center gap-1">
             {withIcons && (
               <Mail className="w-3 h-3" style={{ color: theme.primaryColor }} />
             )}
             <a
-              href={`mailto:${personalInfo.email}`}
+              href={`mailto:${personalInfo.email.trim()}`}
               style={{ color: theme.primaryColor }}
               className="hover:underline font-medium"
             >
               {personalInfo.email}
             </a>
           </span>
-        )}
-
-        {personalInfo.linkedinUrl && (
-          <>
-            {!withIcons && <span className="text-slate-300">|</span>}
-            <span className="inline-flex items-center gap-1">
-              {withIcons && (
-                <ExternalLink
-                  className="w-3 h-3"
-                  style={{ color: theme.primaryColor }}
-                />
-              )}
-              <a
-                href={personalInfo.linkedinUrl}
-                target="_blank"
-                rel="noreferrer"
+        ),
+      });
+    }
+    if (linkedinHref) {
+      inlineItems.push({
+        key: "linkedin",
+        node: (
+          <span className="inline-flex items-center gap-1">
+            {withIcons && (
+              <ExternalLink
+                className="w-3 h-3"
                 style={{ color: theme.primaryColor }}
-                className="hover:underline font-medium"
-              >
-                {personalInfo.linkedinLabel || "LinkedIn"}
-              </a>
-            </span>
-          </>
-        )}
-
-        {personalInfo.githubUrl && (
-          <>
-            {!withIcons && <span className="text-slate-300">|</span>}
-            <span className="inline-flex items-center gap-1">
-              {withIcons && (
-                <ExternalLink
-                  className="w-3 h-3"
-                  style={{ color: theme.primaryColor }}
-                />
-              )}
-              <a
-                href={personalInfo.githubUrl}
-                target="_blank"
-                rel="noreferrer"
+              />
+            )}
+            <a
+              href={linkedinHref}
+              target="_blank"
+              rel="noreferrer"
+              style={{ color: theme.primaryColor }}
+              className="hover:underline font-medium"
+            >
+              {personalInfo.linkedinLabel || "LinkedIn"}
+            </a>
+          </span>
+        ),
+      });
+    }
+    if (githubHref) {
+      inlineItems.push({
+        key: "github",
+        node: (
+          <span className="inline-flex items-center gap-1">
+            {withIcons && (
+              <ExternalLink
+                className="w-3 h-3"
                 style={{ color: theme.primaryColor }}
-                className="hover:underline font-medium"
-              >
-                {personalInfo.githubLabel || "GitHub"}
-              </a>
-            </span>
-          </>
-        )}
-
-        {personalInfo.portfolioUrl && (
-          <>
-            {!withIcons && <span className="text-slate-300">|</span>}
-            <span className="inline-flex items-center gap-1">
-              {withIcons && (
-                <Globe
-                  className="w-3 h-3"
-                  style={{ color: theme.primaryColor }}
-                />
-              )}
-              <a
-                href={personalInfo.portfolioUrl}
-                target="_blank"
-                rel="noreferrer"
+              />
+            )}
+            <a
+              href={githubHref}
+              target="_blank"
+              rel="noreferrer"
+              style={{ color: theme.primaryColor }}
+              className="hover:underline font-medium"
+            >
+              {personalInfo.githubLabel || "GitHub"}
+            </a>
+          </span>
+        ),
+      });
+    }
+    if (portfolioHref) {
+      inlineItems.push({
+        key: "portfolio",
+        node: (
+          <span className="inline-flex items-center gap-1">
+            {withIcons && (
+              <Globe
+                className="w-3 h-3"
                 style={{ color: theme.primaryColor }}
-                className="hover:underline font-medium"
-              >
-                {personalInfo.portfolioLabel || "Portfólio"}
-              </a>
-            </span>
-          </>
-        )}
+              />
+            )}
+            <a
+              href={portfolioHref}
+              target="_blank"
+              rel="noreferrer"
+              style={{ color: theme.primaryColor }}
+              className="hover:underline font-medium"
+            >
+              {personalInfo.portfolioLabel || "Portfólio"}
+            </a>
+          </span>
+        ),
+      });
+    }
+
+    return (
+      <div
+        className={`flex flex-wrap items-center ${
+          justify === "center" ? "justify-center" : "justify-start"
+        } gap-x-2.5 gap-y-1 ${contactTextClass} text-slate-600`}
+      >
+        {inlineItems.map((item, idx) => (
+          <React.Fragment key={item.key}>
+            {!withIcons && idx > 0 && <span className="text-slate-300">|</span>}
+            {item.node}
+          </React.Fragment>
+        ))}
       </div>
     );
   };
@@ -713,7 +750,9 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
           <div className="flex items-center gap-4 min-w-0">
             {renderPhoto()}
             <div className="min-w-0">
-              <h1 className={`${headerNameClass} font-extrabold tracking-tight text-slate-900 mb-0.5 leading-tight`}>
+              <h1
+                className={`${headerNameClass} font-extrabold tracking-tight text-slate-900 mb-0.5 leading-tight`}
+              >
                 {personalInfo.fullName || "Seu Nome Completo"}
               </h1>
               {personalInfo.roleTitle && (
@@ -738,7 +777,9 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
         >
           {renderPhoto()}
           <div className="min-w-0 flex-1">
-            <h1 className={`${headerNameClass} font-extrabold tracking-tight text-slate-900 mb-0.5 leading-tight`}>
+            <h1
+              className={`${headerNameClass} font-extrabold tracking-tight text-slate-900 mb-0.5 leading-tight`}
+            >
               {personalInfo.fullName || "Seu Nome Completo"}
             </h1>
             {personalInfo.roleTitle && (
@@ -762,7 +803,9 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
         {hasPhoto && (
           <div className="flex justify-center mb-2">{renderPhoto()}</div>
         )}
-        <h1 className={`${headerNameClass} font-extrabold tracking-tight text-slate-900 mb-0.5 leading-tight`}>
+        <h1
+          className={`${headerNameClass} font-extrabold tracking-tight text-slate-900 mb-0.5 leading-tight`}
+        >
           {personalInfo.fullName || "Seu Nome Completo"}
         </h1>
         {personalInfo.roleTitle && (
@@ -778,215 +821,305 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
     );
   };
 
-  const renderTemplateBody = () => {
-    // ==========================================
-    // TEMPLATE 1: CLASSIC (Executive Standard)
-    // ==========================================
-    if (theme.layoutTemplate === "classic" || !theme.layoutTemplate) {
-      return (
-        <>
-          {renderClassicHeader()}
+  const sectionOrder: readonly OrderableSectionKey[] =
+    data.sectionOrder?.length === DEFAULT_SECTION_ORDER.length
+      ? data.sectionOrder
+      : DEFAULT_SECTION_ORDER;
 
-          {showSummary && (
-            <section
-              className={`${spacingClasses.sectionGap} page-break-avoid`}
-            >
-              {renderSectionTitle(getSectionTitle(data, "summary"))}
-              <p className="text-justify text-slate-700 leading-normal">
-                {summary}
-              </p>
-            </section>
+  const renderOrdered = (
+    blocks: Record<OrderableSectionKey, React.ReactNode>,
+    subset?: readonly OrderableSectionKey[],
+  ) => {
+    const keys = subset
+      ? sectionOrder.filter((k) => subset.includes(k))
+      : sectionOrder;
+    return keys.map((key) => (
+      <React.Fragment key={key}>{blocks[key]}</React.Fragment>
+    ));
+  };
+
+  const renderBullets = (bullets: BulletItem[]) =>
+    bullets.length > 0 ? (
+      <ul
+        className={`list-disc list-outside pl-4 text-slate-700 ${spacingClasses.bulletGap}`}
+      >
+        {bullets.map((bullet) => (
+          <li key={bullet.id} className="pl-1 leading-snug">
+            {bullet.text}
+          </li>
+        ))}
+      </ul>
+    ) : null;
+
+  const buildStandardBlocks = (
+    experienceNode: React.ReactNode,
+    options: {
+      summaryVariant?: TitleVariant;
+      skillsVariant?: TitleVariant;
+      educationVariant?: TitleVariant;
+      justifySummary?: boolean;
+      compactSide?: boolean;
+      noSectionGap?: boolean;
+    } = {},
+  ): Record<OrderableSectionKey, React.ReactNode> => {
+    const gap = options.noSectionGap ? "" : spacingClasses.sectionGap;
+    const justifyClass =
+      options.justifySummary === false ? "" : "text-justify ";
+
+    return {
+      summary: showSummary && (
+        <section className={`${gap} page-break-avoid`.trim()}>
+          {renderSectionTitle(
+            getSectionTitle(data, "summary", options.summaryVariant ?? "full"),
           )}
-
-          {showSkills && (
-            <section
-              className={`${spacingClasses.sectionGap} page-break-avoid`}
-            >
-              {renderSectionTitle(getSectionTitle(data, "skills"))}
-              {renderSkills()}
-            </section>
+          <p className={`${justifyClass}text-slate-700 leading-normal`}>
+            {summary}
+          </p>
+        </section>
+      ),
+      skills: showSkills && (
+        <section className={`${gap} page-break-avoid`.trim()}>
+          {renderSectionTitle(
+            getSectionTitle(data, "skills", options.skillsVariant ?? "full"),
           )}
+          {renderSkills()}
+        </section>
+      ),
+      experience: showExperience && experienceNode,
+      education: showEducation && (
+        <section className={`${gap} page-break-avoid`.trim()}>
+          {renderSectionTitle(
+            getSectionTitle(
+              data,
+              "education",
+              options.educationVariant ?? "full",
+            ),
+          )}
+          {renderEducation(options.compactSide)}
+        </section>
+      ),
+      custom: visibleCustomSections.map((sec) => (
+        <section key={sec.id} className={`${gap} page-break-avoid`.trim()}>
+          {renderSectionTitle(sec.title)}
+          {renderCustomContent(sec, options.compactSide)}
+        </section>
+      )),
+    };
+  };
 
-          {showExperience && (
-            <section className={spacingClasses.sectionGap}>
-              {renderSectionTitle(getSectionTitle(data, "experience"))}
-              <div className="space-y-3">
-                {experiences.map((exp) => (
-                  <div key={exp.id} className="page-break-avoid">
-                    <div className="text-slate-900 leading-snug mb-1">
-                      <span className="font-bold text-[10pt]">{exp.role}</span>
-                      <span className="text-slate-400 mx-1.5 font-normal">
-                        |
-                      </span>
-                      <span className="font-semibold text-slate-800">
-                        {exp.company}
-                      </span>
-                      <span className="text-slate-600 text-[9pt] ml-1">
-                        ({exp.period})
-                      </span>
-                    </div>
-                    {exp.bullets.length > 0 && (
-                      <ul
-                        className={`list-disc list-outside pl-4 text-slate-700 ${spacingClasses.bulletGap}`}
-                      >
-                        {exp.bullets.map((bullet) => (
-                          <li key={bullet.id} className="pl-1 leading-snug">
-                            {bullet.text}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                ))}
+  const renderClassicTemplate = () => {
+    const experienceNode = (
+      <section className={spacingClasses.sectionGap}>
+        {renderSectionTitle(getSectionTitle(data, "experience"))}
+        <div className="space-y-3">
+          {experiences.map((exp) => (
+            <div key={exp.id} className="page-break-avoid">
+              <div className="text-slate-900 leading-snug mb-1">
+                <span className="font-bold text-[10pt]">{exp.role}</span>
+                <span className="text-slate-400 mx-1.5 font-normal">|</span>
+                <span className="font-semibold text-slate-800">
+                  {exp.company}
+                </span>
+                <span className="text-slate-600 text-[9pt] ml-1">
+                  ({exp.period})
+                </span>
               </div>
-            </section>
-          )}
-
-          {showEducation && (
-            <section
-              className={`${spacingClasses.sectionGap} page-break-avoid`}
-            >
-              {renderSectionTitle(getSectionTitle(data, "education"))}
-              {renderEducation()}
-            </section>
-          )}
-
-          {visibleCustomSections.map((sec) => (
-            <section
-              key={sec.id}
-              className={`${spacingClasses.sectionGap} page-break-avoid`}
-            >
-              {renderSectionTitle(sec.title)}
-              {renderCustomContent(sec)}
-            </section>
-          ))}
-        </>
-      );
-    }
-
-    // ==========================================
-    // TEMPLATE 2: SIDEBAR (Two-Column Modern Layout)
-    // ==========================================
-    if (theme.layoutTemplate === "sidebar") {
-      return (
-        <div className="grid grid-cols-12 gap-6 items-start">
-          <div className="col-span-4 border-r border-slate-100 pr-4 space-y-4">
-            {hasPhoto && (
-              <div className="flex justify-center">{renderPhoto(1.25)}</div>
-            )}
-
-            <div>
-              {renderSectionTitle(getSectionTitle(data, "contact", "short"))}
-              {renderContacts("stacked")}
+              {renderBullets(exp.bullets)}
             </div>
+          ))}
+        </div>
+      </section>
+    );
 
-            {showSkills && (
-              <div>
-                {renderSectionTitle(getSectionTitle(data, "skills", "short"))}
-                {renderSkills()}
-              </div>
-            )}
+    return (
+      <>
+        {renderClassicHeader()}
+        {renderOrdered(buildStandardBlocks(experienceNode))}
+      </>
+    );
+  };
 
-            {showEducation && (
-              <div>
-                {renderSectionTitle(
-                  getSectionTitle(data, "education", "short"),
-                )}
-                {renderEducation(true)}
+  const renderSidebarTemplate = () => {
+    const experienceNode = (
+      <section className={spacingClasses.sectionGap}>
+        {renderSectionTitle(getSectionTitle(data, "experience"))}
+        <div className="space-y-3.5">
+          {experiences.map((exp) => (
+            <div key={exp.id} className="page-break-avoid">
+              <div className="text-slate-900 leading-snug mb-1">
+                <span className="font-bold text-[10pt]">{exp.role}</span>
+                <div className="text-slate-600 text-[9pt]">
+                  <span className="font-medium text-slate-800">
+                    {exp.company}
+                  </span>
+                  <span className="text-slate-400 mx-1">•</span>
+                  <span>{exp.period}</span>
+                </div>
               </div>
-            )}
+              {renderBullets(exp.bullets)}
+            </div>
+          ))}
+        </div>
+      </section>
+    );
 
-            {visibleCustomSections.map((sec) => (
-              <div key={sec.id}>
-                {renderSectionTitle(sec.title)}
-                {renderCustomContent(sec, true)}
-              </div>
-            ))}
+    const blocks: Record<OrderableSectionKey, React.ReactNode> = {
+      ...buildStandardBlocks(experienceNode, {
+        skillsVariant: "short",
+        educationVariant: "short",
+        compactSide: true,
+        noSectionGap: true,
+      }),
+      summary: showSummary && (
+        <section className={`${spacingClasses.sectionGap} page-break-avoid`}>
+          {renderSectionTitle(getSectionTitle(data, "summary"))}
+          <p className="text-justify text-slate-700 leading-normal">
+            {summary}
+          </p>
+        </section>
+      ),
+    };
+
+    return (
+      <div className="grid grid-cols-12 gap-6 items-start">
+        <div className="col-span-4 border-r border-slate-100 pr-4 space-y-4">
+          {hasPhoto && (
+            <div className="flex justify-center">{renderPhoto(1.25)}</div>
+          )}
+          <div>
+            {renderSectionTitle(getSectionTitle(data, "contact", "short"))}
+            {renderContacts("stacked")}
           </div>
+          {renderOrdered(blocks, ["skills", "education", "custom"])}
+        </div>
 
-          <div className="col-span-8 pl-1">
-            <div
-              className={`resume-header text-left ${spacingClasses.headerMargin} border-b pb-3 border-slate-100`}
+        <div className="col-span-8 pl-1">
+          <div
+            className={`resume-header text-left ${spacingClasses.headerMargin} border-b pb-3 border-slate-100`}
+          >
+            <h1
+              className={`${headerNameClass} font-extrabold tracking-tight text-slate-900 leading-tight`}
             >
-              <h1 className={`${headerNameClass} font-extrabold tracking-tight text-slate-900 leading-tight`}>
-                {personalInfo.fullName || "Seu Nome Completo"}
-              </h1>
-              {personalInfo.roleTitle && (
-                <p
-                  className={`${headerRoleClass} font-bold tracking-wide mt-0.5`}
+              {personalInfo.fullName || "Seu Nome Completo"}
+            </h1>
+            {personalInfo.roleTitle && (
+              <p
+                className={`${headerRoleClass} font-bold tracking-wide mt-0.5`}
+                style={{ color: theme.primaryColor }}
+              >
+                {personalInfo.roleTitle}
+              </p>
+            )}
+          </div>
+          {renderOrdered(blocks, ["summary", "experience"])}
+        </div>
+      </div>
+    );
+  };
+
+  const renderBannerTemplate = () => {
+    const experienceNode = (
+      <section className={spacingClasses.sectionGap}>
+        {renderSectionTitle(getSectionTitle(data, "experience"))}
+        <div className="space-y-3">
+          {experiences.map((exp) => (
+            <div key={exp.id} className="page-break-avoid">
+              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between mb-0.5">
+                <span className="font-bold text-[10pt] text-slate-900">
+                  {exp.role}{" "}
+                  <span className="font-semibold text-slate-600">
+                    — {exp.company}
+                  </span>
+                </span>
+                <span
+                  className="text-[8.5pt] font-semibold shrink-0"
                   style={{ color: theme.primaryColor }}
                 >
-                  {personalInfo.roleTitle}
-                </p>
-              )}
+                  {exp.period}
+                </span>
+              </div>
+              {renderBullets(exp.bullets)}
             </div>
+          ))}
+        </div>
+      </section>
+    );
 
-            {showSummary && (
-              <section
-                className={`${spacingClasses.sectionGap} page-break-avoid`}
+    return (
+      <>
+        <div
+          className={`resume-header flex flex-row items-center gap-4 rounded-xl p-4 border ${spacingClasses.headerMargin}`}
+          style={{
+            backgroundColor: `${theme.primaryColor}12`,
+            borderColor: `${theme.primaryColor}35`,
+          }}
+        >
+          {renderPhoto(1.05)}
+          <div className="min-w-0 flex-1">
+            <h1
+              className={`${headerNameClass} font-extrabold tracking-tight text-slate-900 mb-0.5 leading-tight`}
+            >
+              {personalInfo.fullName || "Seu Nome Completo"}
+            </h1>
+            {personalInfo.roleTitle && (
+              <p
+                className={`${headerRoleClass} font-semibold tracking-wide mb-1.5`}
+                style={{ color: theme.primaryColor }}
               >
-                {renderSectionTitle(getSectionTitle(data, "summary"))}
-                <p className="text-justify text-slate-700 leading-normal">
-                  {summary}
-                </p>
-              </section>
+                {personalInfo.roleTitle}
+              </p>
             )}
-
-            {showExperience && (
-              <section className={spacingClasses.sectionGap}>
-                {renderSectionTitle(getSectionTitle(data, "experience"))}
-                <div className="space-y-3.5">
-                  {experiences.map((exp) => (
-                    <div key={exp.id} className="page-break-avoid">
-                      <div className="text-slate-900 leading-snug mb-1">
-                        <span className="font-bold text-[10pt]">
-                          {exp.role}
-                        </span>
-                        <div className="text-slate-600 text-[9pt]">
-                          <span className="font-medium text-slate-800">
-                            {exp.company}
-                          </span>
-                          <span className="text-slate-400 mx-1">•</span>
-                          <span>{exp.period}</span>
-                        </div>
-                      </div>
-                      {exp.bullets.length > 0 && (
-                        <ul
-                          className={`list-disc list-outside pl-4 text-slate-700 ${spacingClasses.bulletGap}`}
-                        >
-                          {exp.bullets.map((bullet) => (
-                            <li key={bullet.id} className="pl-1 leading-snug">
-                              {bullet.text}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
+            {renderContacts("inline", "start")}
           </div>
         </div>
-      );
-    }
+        {renderOrdered(buildStandardBlocks(experienceNode))}
+      </>
+    );
+  };
 
-    // ==========================================
-    // TEMPLATE 4: BANNER (Soft Pastel Header Band)
-    // ==========================================
-    if (theme.layoutTemplate === "banner") {
-      return (
-        <>
-          <div
-            className={`resume-header flex flex-row items-center gap-4 rounded-xl p-4 border ${spacingClasses.headerMargin}`}
-            style={{
-              backgroundColor: `${theme.primaryColor}12`,
-              borderColor: `${theme.primaryColor}35`,
-            }}
-          >
-            {renderPhoto(1.05)}
+  const renderEditorialTemplate = () => {
+    const experienceNode = (
+      <section>
+        {renderSectionTitle(getSectionTitle(data, "experience"))}
+        <div className="space-y-3">
+          {experiences.map((exp) => (
+            <div key={exp.id} className="page-break-avoid">
+              <div className="text-slate-900 leading-snug mb-1">
+                <span className="font-bold text-[10pt]">{exp.role}</span>
+                <div className="text-[8.5pt] text-slate-600">
+                  <span className="font-semibold text-slate-800">
+                    {exp.company}
+                  </span>
+                  <span className="text-slate-400 mx-1">•</span>
+                  <span>{exp.period}</span>
+                </div>
+              </div>
+              {renderBullets(exp.bullets)}
+            </div>
+          ))}
+        </div>
+      </section>
+    );
+
+    const blocks = buildStandardBlocks(experienceNode, {
+      skillsVariant: "short",
+      educationVariant: "short",
+      compactSide: true,
+      noSectionGap: true,
+    });
+
+    return (
+      <>
+        <div
+          className={`resume-header flex flex-row items-center justify-between gap-4 pb-3 border-b ${spacingClasses.headerMargin}`}
+          style={{ borderColor: `${theme.primaryColor}35` }}
+        >
+          <div className="flex items-center gap-4 min-w-0 flex-1">
+            {renderPhoto()}
             <div className="min-w-0 flex-1">
-              <h1 className={`${headerNameClass} font-extrabold tracking-tight text-slate-900 mb-0.5 leading-tight`}>
+              <h1
+                className={`${headerNameClass} font-extrabold tracking-tight text-slate-900 leading-tight`}
+              >
                 {personalInfo.fullName || "Seu Nome Completo"}
               </h1>
               {personalInfo.roleTitle && (
@@ -1000,312 +1133,128 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
               {renderContacts("inline", "start")}
             </div>
           </div>
+        </div>
 
-          {showSummary && (
-            <section
-              className={`${spacingClasses.sectionGap} page-break-avoid`}
-            >
-              {renderSectionTitle(getSectionTitle(data, "summary"))}
-              <p className="text-justify text-slate-700 leading-normal">
-                {summary}
-              </p>
-            </section>
-          )}
+        <div className="grid grid-cols-12 gap-6 items-start">
+          <div className="col-span-7 space-y-4">
+            {renderOrdered(blocks, ["summary", "experience"])}
+          </div>
+          <div className="col-span-5 space-y-4 pl-2 border-l border-slate-100">
+            {renderOrdered(blocks, ["skills", "education", "custom"])}
+          </div>
+        </div>
+      </>
+    );
+  };
 
-          {showExperience && (
-            <section className={spacingClasses.sectionGap}>
-              {renderSectionTitle(getSectionTitle(data, "experience"))}
-              <div className="space-y-3">
-                {experiences.map((exp) => (
-                  <div key={exp.id} className="page-break-avoid">
-                    <div className="flex flex-col sm:flex-row sm:items-baseline justify-between mb-0.5">
-                      <span className="font-bold text-[10pt] text-slate-900">
-                        {exp.role}{" "}
-                        <span className="font-semibold text-slate-600">
-                          — {exp.company}
-                        </span>
-                      </span>
-                      <span
-                        className="text-[8.5pt] font-semibold shrink-0"
-                        style={{ color: theme.primaryColor }}
-                      >
-                        {exp.period}
-                      </span>
-                    </div>
-                    {exp.bullets.length > 0 && (
-                      <ul
-                        className={`list-disc list-outside pl-4 text-slate-700 ${spacingClasses.bulletGap}`}
-                      >
-                        {exp.bullets.map((bullet) => (
-                          <li key={bullet.id} className="pl-1 leading-snug">
-                            {bullet.text}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                ))}
+  const renderTimelineTemplate = () => {
+    const experienceNode = (
+      <section className={spacingClasses.sectionGap}>
+        {renderSectionTitle(getSectionTitle(data, "experience"))}
+        <div
+          className="relative pl-4 ml-1.5 border-l-2 space-y-3.5"
+          style={{ borderColor: `${theme.primaryColor}35` }}
+        >
+          {experiences.map((exp) => (
+            <div key={exp.id} className="relative page-break-avoid">
+              <span
+                aria-hidden="true"
+                className="absolute -left-5.25 top-1.5 w-2.5 h-2.5 rounded-full ring-2 ring-white"
+                style={{ backgroundColor: theme.primaryColor }}
+              />
+              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between mb-0.5">
+                <span className="font-bold text-[10pt] text-slate-900">
+                  {exp.role}{" "}
+                  <span className="font-semibold text-slate-600">
+                    | {exp.company}
+                  </span>
+                </span>
+                <span className="text-[8.5pt] font-semibold text-slate-500 shrink-0">
+                  {exp.period}
+                </span>
               </div>
-            </section>
-          )}
-
-          {showSkills && (
-            <section
-              className={`${spacingClasses.sectionGap} page-break-avoid`}
-            >
-              {renderSectionTitle(getSectionTitle(data, "skills"))}
-              {renderSkills()}
-            </section>
-          )}
-
-          {showEducation && (
-            <section
-              className={`${spacingClasses.sectionGap} page-break-avoid`}
-            >
-              {renderSectionTitle(getSectionTitle(data, "education"))}
-              {renderEducation()}
-            </section>
-          )}
-
-          {visibleCustomSections.map((sec) => (
-            <section
-              key={sec.id}
-              className={`${spacingClasses.sectionGap} page-break-avoid`}
-            >
-              {renderSectionTitle(sec.title)}
-              {renderCustomContent(sec)}
-            </section>
+              {renderBullets(exp.bullets)}
+            </div>
           ))}
-        </>
-      );
-    }
+        </div>
+      </section>
+    );
 
-    // ==========================================
-    // TEMPLATE 5: EDITORIAL (Full Header + 2 Balanced Columns)
-    // ==========================================
-    if (theme.layoutTemplate === "editorial") {
-      return (
-        <>
+    const blocks: Record<OrderableSectionKey, React.ReactNode> = {
+      ...buildStandardBlocks(experienceNode),
+      education: showEducation && (
+        <section className={`${spacingClasses.sectionGap} page-break-avoid`}>
+          {renderSectionTitle(getSectionTitle(data, "education"))}
           <div
-            className={`resume-header flex flex-row items-center justify-between gap-4 pb-3 border-b ${spacingClasses.headerMargin}`}
+            className="relative pl-4 ml-1.5 border-l-2 space-y-2.5"
             style={{ borderColor: `${theme.primaryColor}35` }}
           >
-            <div className="flex items-center gap-4 min-w-0 flex-1">
-              {renderPhoto()}
-              <div className="min-w-0 flex-1">
-                <h1 className={`${headerNameClass} font-extrabold tracking-tight text-slate-900 leading-tight`}>
-                  {personalInfo.fullName || "Seu Nome Completo"}
-                </h1>
-                {personalInfo.roleTitle && (
-                  <p
-                    className={`${headerRoleClass} font-semibold tracking-wide mb-1.5`}
-                    style={{ color: theme.primaryColor }}
-                  >
-                    {personalInfo.roleTitle}
-                  </p>
+            {education.map((edu) => (
+              <div key={edu.id} className="relative page-break-avoid">
+                <span
+                  aria-hidden="true"
+                  className="absolute -left-5.25 top-1.5 w-2.5 h-2.5 rounded-full ring-2 ring-white"
+                  style={{ backgroundColor: theme.primaryColor }}
+                />
+                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-x-2">
+                  <span className="font-bold text-[9.5pt] text-slate-900 leading-snug">
+                    {edu.degree}
+                  </span>
+                  <span className="text-[8.5pt] font-semibold text-slate-600 shrink-0">
+                    {edu.period}
+                  </span>
+                </div>
+                {edu.institution && (
+                  <div className="text-[9pt] text-slate-600 leading-snug mt-0.5">
+                    {edu.institution}
+                  </div>
                 )}
-                {renderContacts("inline", "start")}
               </div>
-            </div>
+            ))}
           </div>
+        </section>
+      ),
+    };
 
-          <div className="grid grid-cols-12 gap-6 items-start">
-            <div className="col-span-7 space-y-4">
-              {showSummary && (
-                <section className="page-break-avoid">
-                  {renderSectionTitle(getSectionTitle(data, "summary"))}
-                  <p className="text-justify text-slate-700 leading-normal">
-                    {summary}
-                  </p>
-                </section>
-              )}
+    return (
+      <>
+        {renderClassicHeader()}
+        {renderOrdered(blocks)}
+      </>
+    );
+  };
 
-              {showExperience && (
-                <section>
-                  {renderSectionTitle(getSectionTitle(data, "experience"))}
-                  <div className="space-y-3">
-                    {experiences.map((exp) => (
-                      <div key={exp.id} className="page-break-avoid">
-                        <div className="text-slate-900 leading-snug mb-1">
-                          <span className="font-bold text-[10pt]">
-                            {exp.role}
-                          </span>
-                          <div className="text-[8.5pt] text-slate-600">
-                            <span className="font-semibold text-slate-800">
-                              {exp.company}
-                            </span>
-                            <span className="text-slate-400 mx-1">•</span>
-                            <span>{exp.period}</span>
-                          </div>
-                        </div>
-                        {exp.bullets.length > 0 && (
-                          <ul
-                            className={`list-disc list-outside pl-4 text-slate-700 ${spacingClasses.bulletGap}`}
-                          >
-                            {exp.bullets.map((bullet) => (
-                              <li key={bullet.id} className="pl-1 leading-snug">
-                                {bullet.text}
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              )}
-            </div>
-
-            <div className="col-span-5 space-y-4 pl-2 border-l border-slate-100">
-              {showSkills && (
-                <section className="page-break-avoid">
-                  {renderSectionTitle(getSectionTitle(data, "skills", "short"))}
-                  {renderSkills()}
-                </section>
-              )}
-
-              {showEducation && (
-                <section className="page-break-avoid">
-                  {renderSectionTitle(
-                    getSectionTitle(data, "education", "short"),
-                  )}
-                  {renderEducation(true)}
-                </section>
-              )}
-
-              {visibleCustomSections.map((sec) => (
-                <section key={sec.id} className="page-break-avoid">
-                  {renderSectionTitle(sec.title)}
-                  {renderCustomContent(sec, true)}
-                </section>
-              ))}
-            </div>
-          </div>
-        </>
-      );
-    }
-
-    // ==========================================
-    // TEMPLATE 6: TIMELINE (Chronological Vertical Line)
-    // ==========================================
-    if (theme.layoutTemplate === "timeline") {
-      return (
-        <>
-          {renderClassicHeader()}
-
-          {showSummary && (
-            <section
-              className={`${spacingClasses.sectionGap} page-break-avoid`}
-            >
-              {renderSectionTitle(getSectionTitle(data, "summary"))}
-              <p className="text-justify text-slate-700 leading-normal">
-                {summary}
-              </p>
-            </section>
-          )}
-
-          {showExperience && (
-            <section className={spacingClasses.sectionGap}>
-              {renderSectionTitle(getSectionTitle(data, "experience"))}
-              <div
-                className="relative pl-4 ml-1.5 border-l-2 space-y-3.5"
-                style={{ borderColor: `${theme.primaryColor}35` }}
-              >
-                {experiences.map((exp) => (
-                  <div key={exp.id} className="relative page-break-avoid">
-                    <span
-                      aria-hidden="true"
-                      className="absolute -left-5.25 top-1.5 w-2.5 h-2.5 rounded-full ring-2 ring-white"
-                      style={{ backgroundColor: theme.primaryColor }}
-                    />
-                    <div className="flex flex-col sm:flex-row sm:items-baseline justify-between mb-0.5">
-                      <span className="font-bold text-[10pt] text-slate-900">
-                        {exp.role}{" "}
-                        <span className="font-semibold text-slate-600">
-                          | {exp.company}
-                        </span>
-                      </span>
-                      <span className="text-[8.5pt] font-semibold text-slate-500 shrink-0">
-                        {exp.period}
-                      </span>
-                    </div>
-                    {exp.bullets.length > 0 && (
-                      <ul
-                        className={`list-disc list-outside pl-4 text-slate-700 ${spacingClasses.bulletGap}`}
-                      >
-                        {exp.bullets.map((bullet) => (
-                          <li key={bullet.id} className="pl-1 leading-snug">
-                            {bullet.text}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                ))}
+  const renderMinimalTemplate = () => {
+    const experienceNode = (
+      <section className={spacingClasses.sectionGap}>
+        {renderSectionTitle(getSectionTitle(data, "experience", "short"))}
+        <div className="space-y-3">
+          {experiences.map((exp) => (
+            <div key={exp.id} className="page-break-avoid">
+              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between mb-0.5">
+                <span className="font-bold text-[10pt] text-slate-900">
+                  {exp.role}
+                </span>
+                <span className="text-[8.5pt] font-mono text-slate-500">
+                  {exp.period}
+                </span>
               </div>
-            </section>
-          )}
-
-          {showEducation && (
-            <section
-              className={`${spacingClasses.sectionGap} page-break-avoid`}
-            >
-              {renderSectionTitle(getSectionTitle(data, "education"))}
-              <div
-                className="relative pl-4 ml-1.5 border-l-2 space-y-2.5"
-                style={{ borderColor: `${theme.primaryColor}35` }}
-              >
-                {education.map((edu) => (
-                  <div key={edu.id} className="relative page-break-avoid">
-                    <span
-                      aria-hidden="true"
-                      className="absolute -left-5.25 top-1.5 w-2.5 h-2.5 rounded-full ring-2 ring-white"
-                      style={{ backgroundColor: theme.primaryColor }}
-                    />
-                    <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-x-2">
-                      <span className="font-bold text-[9.5pt] text-slate-900 leading-snug">
-                        {edu.degree}
-                      </span>
-                      <span className="text-[8.5pt] font-semibold text-slate-600 shrink-0">
-                        {edu.period}
-                      </span>
-                    </div>
-                    {edu.institution && (
-                      <div className="text-[9pt] text-slate-600 leading-snug mt-0.5">
-                        {edu.institution}
-                      </div>
-                    )}
-                  </div>
-                ))}
+              <div className="text-[9pt] font-medium text-slate-700 mb-1">
+                {exp.company}
               </div>
-            </section>
-          )}
-
-          {showSkills && (
-            <section
-              className={`${spacingClasses.sectionGap} page-break-avoid`}
-            >
-              {renderSectionTitle(getSectionTitle(data, "skills"))}
-              {renderSkills()}
-            </section>
-          )}
-
-          {visibleCustomSections.map((sec) => (
-            <section
-              key={sec.id}
-              className={`${spacingClasses.sectionGap} page-break-avoid`}
-            >
-              {renderSectionTitle(sec.title)}
-              {renderCustomContent(sec)}
-            </section>
+              {renderBullets(exp.bullets)}
+            </div>
           ))}
-        </>
-      );
-    }
+        </div>
+      </section>
+    );
 
-    // ==========================================
-    // TEMPLATE 3: MINIMAL (Tech Clean Minimalist)
-    // ==========================================
+    const blocks = buildStandardBlocks(experienceNode, {
+      summaryVariant: "short",
+      educationVariant: "short",
+      justifySummary: false,
+    });
+
     return (
       <>
         <div
@@ -1313,7 +1262,9 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
           style={{ borderColor: theme.primaryColor }}
         >
           <div className="min-w-0 flex-1">
-            <h1 className={`${headerNameClass} font-black tracking-tight text-slate-950 mb-0.5 leading-none`}>
+            <h1
+              className={`${headerNameClass} font-black tracking-tight text-slate-950 mb-0.5 leading-none`}
+            >
               {personalInfo.fullName || "Seu Nome Completo"}
             </h1>
             {personalInfo.roleTitle && (
@@ -1328,75 +1279,22 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
           </div>
           {renderPhoto()}
         </div>
-
-        {showSummary && (
-          <section className={`${spacingClasses.sectionGap} page-break-avoid`}>
-            {renderSectionTitle(getSectionTitle(data, "summary", "short"))}
-            <p className="text-slate-700 leading-normal">{summary}</p>
-          </section>
-        )}
-
-        {showExperience && (
-          <section className={spacingClasses.sectionGap}>
-            {renderSectionTitle(getSectionTitle(data, "experience", "short"))}
-            <div className="space-y-3">
-              {experiences.map((exp) => (
-                <div key={exp.id} className="page-break-avoid">
-                  <div className="flex flex-col sm:flex-row sm:items-baseline justify-between mb-0.5">
-                    <span className="font-bold text-[10pt] text-slate-900">
-                      {exp.role}
-                    </span>
-                    <span className="text-[8.5pt] font-mono text-slate-500">
-                      {exp.period}
-                    </span>
-                  </div>
-                  <div className="text-[9pt] font-medium text-slate-700 mb-1">
-                    {exp.company}
-                  </div>
-                  {exp.bullets.length > 0 && (
-                    <ul
-                      className={`list-disc list-outside pl-4 text-slate-700 ${spacingClasses.bulletGap}`}
-                    >
-                      {exp.bullets.map((bullet) => (
-                        <li key={bullet.id} className="pl-1 leading-snug">
-                          {bullet.text}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {showSkills && (
-          <section className={`${spacingClasses.sectionGap} page-break-avoid`}>
-            {renderSectionTitle(getSectionTitle(data, "skills"))}
-            {renderSkills()}
-          </section>
-        )}
-
-        {showEducation && (
-          <section className={`${spacingClasses.sectionGap} page-break-avoid`}>
-            {renderSectionTitle(getSectionTitle(data, "education", "short"))}
-            {renderEducation()}
-          </section>
-        )}
-
-        {visibleCustomSections.map((sec) => (
-          <section
-            key={sec.id}
-            className={`${spacingClasses.sectionGap} page-break-avoid`}
-          >
-            {renderSectionTitle(sec.title)}
-            {renderCustomContent(sec)}
-          </section>
-        ))}
+        {renderOrdered(blocks)}
       </>
     );
   };
 
+  const templateRenderers: Record<LayoutTemplate, () => React.ReactNode> = {
+    classic: renderClassicTemplate,
+    sidebar: renderSidebarTemplate,
+    banner: renderBannerTemplate,
+    editorial: renderEditorialTemplate,
+    timeline: renderTimelineTemplate,
+    minimal: renderMinimalTemplate,
+  };
+
+  const renderTemplateBody = () =>
+    (templateRenderers[theme.layoutTemplate] ?? renderClassicTemplate)();
   return (
     <div
       ref={paperRef}

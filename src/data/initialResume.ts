@@ -78,6 +78,7 @@ export const initialResume: ResumeData = {
     experience: { title: '', hidden: false },
     education: { title: '', hidden: false },
   },
+  sectionOrder: ['summary', 'skills', 'experience', 'education', 'custom'],
   theme: {
     primaryColor: '#0284c7', // Azul moderno
     layoutTemplate: 'classic',

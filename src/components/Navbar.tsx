@@ -16,7 +16,7 @@ import {
 } from 'lucide-react'
 import type { ResumeData } from '../types/resume'
 import { initialResume } from '../data/initialResume'
-import { normalizeResume } from '../utils/resume'
+import { exportResumeJson, readResumeJsonFile } from '../utils/resume'
 
 interface NavbarProps {
   data: ResumeData
@@ -58,39 +58,19 @@ export const Navbar: React.FC<NavbarProps> = ({
   }
 
   const handleExportJSON = () => {
-    const dataStr =
-      'data:text/json;charset=utf-8,' +
-      encodeURIComponent(JSON.stringify(data, null, 2))
-    const downloadAnchor = document.createElement('a')
-    downloadAnchor.setAttribute('href', dataStr)
-    const sanitizedName = (data.personalInfo.fullName || 'curriculo')
-      .toLowerCase()
-      .replace(/[^a-z0-9]/g, '_')
-    downloadAnchor.setAttribute('download', `curriculo_${sanitizedName || 'export'}.json`)
-    document.body.appendChild(downloadAnchor)
-    downloadAnchor.click()
-    downloadAnchor.remove()
+    exportResumeJson(data)
   }
 
-  const handleImportJSON = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const fileReader = new FileReader()
+  const handleImportJSON = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     e.target.value = '' // permite importar o mesmo arquivo novamente
-    if (file) {
-      fileReader.readAsText(file, 'UTF-8')
-      fileReader.onload = (event) => {
-        try {
-          const parsed = normalizeResume(JSON.parse(event.target?.result as string))
-          if (parsed) {
-            onDataChange(parsed)
-          } else {
-            alert('Arquivo JSON inválido. Certifique-se de ser um backup deste gerador.')
-          }
-        } catch (err) {
-          console.error(err)
-          alert('Erro ao carregar o arquivo JSON.')
-        }
-      }
+    if (!file) return
+    try {
+      const parsed = await readResumeJsonFile(file)
+      onDataChange(parsed)
+    } catch (err) {
+      console.error(err)
+      alert(err instanceof Error ? err.message : 'Erro ao carregar o arquivo JSON.')
     }
   }
 

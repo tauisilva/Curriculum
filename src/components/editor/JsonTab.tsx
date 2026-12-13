@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react'
 import { Check, Copy, Download, FileJson, RefreshCw, Upload } from 'lucide-react'
-import { normalizeResume } from '../../utils/resume'
+import { exportResumeJson, normalizeResume, readResumeJsonFile } from '../../utils/resume'
 import type { TabProps } from './shared'
 
 export const JsonTab: React.FC<TabProps> = ({ data, onChange }) => {
@@ -10,6 +10,8 @@ export const JsonTab: React.FC<TabProps> = ({ data, onChange }) => {
   const [copied, setCopied] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const statusTimerRef = useRef<number | null>(null)
+  const copyTimerRef = useRef<number | null>(null)
   const textareaId = useId()
 
   useEffect(() => {
@@ -19,9 +21,20 @@ export const JsonTab: React.FC<TabProps> = ({ data, onChange }) => {
     }
   }, [data])
 
+  useEffect(() => {
+    return () => {
+      if (statusTimerRef.current !== null) window.clearTimeout(statusTimerRef.current)
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current)
+    }
+  }, [])
+
   const flashStatus = (msg: string) => {
+    if (statusTimerRef.current !== null) window.clearTimeout(statusTimerRef.current)
     setStatus(msg)
-    setTimeout(() => setStatus(null), 2500)
+    statusTimerRef.current = window.setTimeout(() => {
+      setStatus(null)
+      statusTimerRef.current = null
+    }, 2500)
   }
 
   const handleApply = () => {
@@ -43,47 +56,30 @@ export const JsonTab: React.FC<TabProps> = ({ data, onChange }) => {
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(text)
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current)
       setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopied(false)
+        copyTimerRef.current = null
+      }, 2000)
     } catch {
       setError('Não foi possível copiar para a área de transferência.')
     }
   }
 
-  const handleExport = () => {
-    const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(data, null, 2))
-    const a = document.createElement('a')
-    a.setAttribute('href', dataStr)
-    const sanitizedName = (data.personalInfo.fullName || 'curriculo')
-      .toLowerCase()
-      .replace(/[^a-z0-9]/g, '_')
-    a.setAttribute('download', `curriculo_${sanitizedName || 'export'}.json`)
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-  }
-
-  const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
-    const reader = new FileReader()
-    reader.onload = (event) => {
-      try {
-        const parsed = normalizeResume(JSON.parse(event.target?.result as string))
-        if (!parsed) {
-          setError('Arquivo JSON inválido. Certifique-se de ser um backup deste gerador.')
-          return
-        }
-        setError(null)
-        onChange(parsed)
-        setText(JSON.stringify(parsed, null, 2))
-        flashStatus('Arquivo JSON importado!')
-      } catch {
-        setError('Erro ao ler o arquivo JSON.')
-      }
+    try {
+      const parsed = await readResumeJsonFile(file)
+      setError(null)
+      onChange(parsed)
+      setText(JSON.stringify(parsed, null, 2))
+      flashStatus('Arquivo JSON importado!')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao ler o arquivo JSON.')
     }
-    reader.readAsText(file, 'UTF-8')
   }
 
   const handleSync = () => {
@@ -110,10 +106,14 @@ export const JsonTab: React.FC<TabProps> = ({ data, onChange }) => {
           <FileJson className="w-3.5 h-3.5" /> Aplicar JSON
         </button>
         <button type="button" onClick={handleCopy} className={actionBtn}>
-          {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+          {copied ? (
+            <Check className="w-3.5 h-3.5 text-emerald-600" />
+          ) : (
+            <Copy className="w-3.5 h-3.5" />
+          )}
           {copied ? 'Copiado!' : 'Copiar'}
         </button>
-        <button type="button" onClick={handleExport} className={actionBtn}>
+        <button type="button" onClick={() => exportResumeJson(data)} className={actionBtn}>
           <Download className="w-3.5 h-3.5" /> Exportar .json
         </button>
         <button
@@ -162,6 +162,7 @@ export const JsonTab: React.FC<TabProps> = ({ data, onChange }) => {
         <textarea
           ref={textareaRef}
           id={textareaId}
+          data-native-undo="true"
           rows={12}
           spellCheck={false}
           value={text}

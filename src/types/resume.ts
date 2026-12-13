@@ -51,6 +51,9 @@ export interface CustomSectionItem {
 /** Seções fixas do currículo (as seções extras têm configuração própria). */
 export type SectionKey = 'summary' | 'skills' | 'experience' | 'education'
 
+/** Seções de conteúdo do currículo que podem ser reordenadas (exceto Contato & Foto). */
+export type OrderableSectionKey = SectionKey | 'custom'
+
 export interface SectionSettings {
   /** Título personalizado. Vazio = usa o título padrão do idioma. */
   title: string
@@ -105,5 +108,6 @@ export interface ResumeData {
   customSections: CustomSectionItem[]
   language: ResumeLanguage
   sections: Record<SectionKey, SectionSettings>
+  sectionOrder: OrderableSectionKey[]
   theme: ThemeSettings
 }

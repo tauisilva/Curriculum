@@ -6,6 +6,15 @@
     box-sizing: border-box;
   }
 
+  @media screen and (min-width: 1024px) {
+    html,
+    body,
+    #root {
+      height: 100%;
+      overflow: hidden;
+    }
+  }
+
   /* Force pointer cursor everywhere appropriate */
   button,
   [role="button"],
@@ -66,7 +75,7 @@
   min-height: 297mm;
   margin: 0 auto;
   flex-shrink: 0;
-  padding: 16mm 18mm;
+  padding: 12mm 15mm;
   box-shadow: 0 20px 45px -15px rgba(109, 40, 217, 0.14), 0 0 0 1px rgba(167, 139, 250, 0.2);
   position: relative;
   transition: box-shadow 0.2s ease-in-out, padding 0.2s ease-in-out;
@@ -116,10 +125,13 @@
   .app-main,
   .app-workspace,
   .app-preview-column,
-  .a4-preview-container {
+  .a4-preview-container,
+  .a4-preview-container > div,
+  .a4-preview-container > div > div {
     display: block !important;
     width: 100% !important;
     max-width: none !important;
+    height: auto !important;
     min-height: auto !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -140,6 +152,8 @@
     height: auto !important;
     margin: 0 !important;
     padding: 12mm 15mm !important;
+    -webkit-box-decoration-break: clone !important;
+    box-decoration-break: clone !important;
     box-shadow: none !important;
     border-radius: 0 !important;
     background: #ffffff !important;

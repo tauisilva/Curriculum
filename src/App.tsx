@@ -44,6 +44,7 @@ export default function App() {
   });
   const [zoom, setZoom] = useState<number>(1);
   const [estimatedPages, setEstimatedPages] = useState<number>(1);
+  const [storageWarning, setStorageWarning] = useState<boolean>(false);
   const [previewMetrics, setPreviewMetrics] = useState({
     hostWidth: 0,
     paperWidth: 794,
@@ -89,17 +90,42 @@ export default function App() {
     }
   }, [darkMode]);
 
-  // Persist to local storage
+  // Persist to local storage (debounced + flush on pagehide)
+  const latestDataRef = useRef(resumeData);
+
   useEffect(() => {
-    try {
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(resumeData));
-    } catch (e) {
-      console.warn("Erro ao salvar no localStorage", e);
-    }
+    latestDataRef.current = resumeData;
+    const save = (payload: ResumeData) => {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(payload));
+        setStorageWarning(false);
+      } catch (e) {
+        console.warn("Erro ao salvar no localStorage", e);
+        setStorageWarning(true);
+      }
+    };
+
+    const timer = window.setTimeout(() => save(resumeData), 250);
+    return () => window.clearTimeout(timer);
   }, [resumeData]);
 
+  useEffect(() => {
+    const flush = () => {
+      try {
+        localStorage.setItem(
+          LOCAL_STORAGE_KEY,
+          JSON.stringify(latestDataRef.current),
+        );
+      } catch {
+        // ignore storage errors on unload
+      }
+    };
+    window.addEventListener("pagehide", flush);
+    return () => window.removeEventListener("pagehide", flush);
+  }, []);
+
   return (
-    <div className="app-shell min-h-screen lg:h-screen lg:overflow-hidden bg-linear-to-br from-violet-50 via-rose-50/40 to-sky-50 dark:from-slate-950 dark:via-slate-950 dark:to-indigo-950/60 text-slate-800 dark:text-slate-100 flex flex-col font-sans">
+    <div className="app-shell min-h-screen lg:h-full lg:overflow-hidden bg-linear-to-br from-violet-50 via-rose-50/40 to-sky-50 dark:from-slate-950 dark:via-slate-950 dark:to-indigo-950/60 text-slate-800 dark:text-slate-100 flex flex-col font-sans">
       {/* Top Navigation */}
       <Navbar
         data={resumeData}
@@ -117,7 +143,7 @@ export default function App() {
       />
 
       {/* Main Workspace */}
-      <main className="app-main flex-1 min-h-0 max-w-[1700px] w-full mx-auto p-3 sm:p-4 md:p-5 print:p-0 print:m-0 print:max-w-none print:w-full">
+      <main className="app-main flex-1 min-h-0 lg:overflow-hidden max-w-[1700px] w-full mx-auto p-3 sm:p-4 md:p-5 print:p-0 print:m-0 print:max-w-none print:w-full">
         <div className="app-workspace grid grid-cols-1 lg:grid-cols-12 gap-5 lg:h-full min-h-0 items-stretch print:block print:w-full print:m-0 print:p-0">
           {/* Editor Column */}
           {viewMode === "both" && (
@@ -134,6 +160,15 @@ export default function App() {
                 : "lg:col-span-12 w-full"
             }`}
           >
+              {storageWarning && (
+                <output className="no-print mb-3 w-full max-w-[210mm] bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-500/40 rounded-xl px-3.5 py-2.5 flex items-center gap-2.5 text-xs text-rose-900 dark:text-rose-200 shadow-xs">
+                  <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+                  <span>
+                    Espaço do navegador esgotado: não foi possível salvar automaticamente. Exporte um backup <strong>.json</strong> ou remova/reduza a foto.
+                  </span>
+                </output>
+              )}
+
               {/* Page overflow warning */}
               {estimatedPages > 1 && (
                 <output
