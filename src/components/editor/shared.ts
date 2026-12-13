@@ -1,4 +1,13 @@
-import type { ResumeData } from '../../types/resume'
+import type { LayoutTemplate, ResumeData } from '../../types/resume'
+
+export const TEMPLATE_OPTIONS: readonly { value: LayoutTemplate; label: string }[] = [
+  { value: 'classic', label: 'Clássico' },
+  { value: 'sidebar', label: 'Barra lateral' },
+  { value: 'minimal', label: 'Tech' },
+  { value: 'banner', label: 'Banner' },
+  { value: 'editorial', label: 'Editorial' },
+  { value: 'timeline', label: 'Linha do tempo' },
+]
 
 export interface TabProps {
   data: ResumeData

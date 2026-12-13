@@ -1,11 +1,12 @@
 import React, { useEffect, useId, useRef, useState } from 'react'
 import { Check, Copy, Download, FileJson, RefreshCw, Upload } from 'lucide-react'
-import { exportResumeJson, normalizeResume, readResumeJsonFile } from '../../utils/resume'
+import { exportResumeJson, parseResumeWithWarnings, readResumeJsonFile } from '../../utils/resume'
 import type { TabProps } from './shared'
 
 export const JsonTab: React.FC<TabProps> = ({ data, onChange }) => {
   const [text, setText] = useState(() => JSON.stringify(data, null, 2))
   const [error, setError] = useState<string | null>(null)
+  const [warnings, setWarnings] = useState<string[]>([])
   const [status, setStatus] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -39,15 +40,21 @@ export const JsonTab: React.FC<TabProps> = ({ data, onChange }) => {
 
   const handleApply = () => {
     setError(null)
+    setWarnings([])
     try {
-      const parsed = normalizeResume(JSON.parse(text))
-      if (!parsed) {
+      const result = parseResumeWithWarnings(JSON.parse(text))
+      if (!result.data) {
         setError('JSON inválido: certifique-se de manter a estrutura com "personalInfo".')
         return
       }
-      onChange(parsed)
-      setText(JSON.stringify(parsed, null, 2))
-      flashStatus('JSON aplicado ao currículo!')
+      onChange(result.data)
+      setWarnings(result.warnings)
+      setText(JSON.stringify(result.data, null, 2))
+      flashStatus(
+        result.warnings.length > 0
+          ? 'JSON aplicado com ajustes automáticos.'
+          : 'JSON aplicado ao currículo!'
+      )
     } catch (err) {
       setError(err instanceof Error ? `Erro de sintaxe: ${err.message}` : 'JSON inválido.')
     }
@@ -72,11 +79,16 @@ export const JsonTab: React.FC<TabProps> = ({ data, onChange }) => {
     e.target.value = ''
     if (!file) return
     try {
-      const parsed = await readResumeJsonFile(file)
+      const result = await readResumeJsonFile(file)
       setError(null)
-      onChange(parsed)
-      setText(JSON.stringify(parsed, null, 2))
-      flashStatus('Arquivo JSON importado!')
+      onChange(result.data)
+      setWarnings(result.warnings)
+      setText(JSON.stringify(result.data, null, 2))
+      flashStatus(
+        result.warnings.length > 0
+          ? 'Arquivo JSON importado com ajustes automáticos.'
+          : 'Arquivo JSON importado!'
+      )
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao ler o arquivo JSON.')
     }
@@ -152,6 +164,25 @@ export const JsonTab: React.FC<TabProps> = ({ data, onChange }) => {
       {status && (
         <output className="block text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 rounded-lg px-3 py-2">
           {status}
+        </output>
+      )}
+      {warnings.length > 0 && (
+        <output className="block text-xs text-amber-800 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-500/40 rounded-lg px-3 py-2 space-y-1">
+          <div className="flex items-center justify-between gap-2 font-semibold">
+            <span>Avisos na importação ({warnings.length}):</span>
+            <button
+              type="button"
+              onClick={() => setWarnings([])}
+              className="text-[11px] underline hover:opacity-80"
+            >
+              Fechar
+            </button>
+          </div>
+          <ul className="list-disc pl-4 space-y-0.5">
+            {warnings.map((w) => (
+              <li key={w}>{w}</li>
+            ))}
+          </ul>
         </output>
       )}
 

@@ -1,6 +1,28 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+:root {
+  --cv-accent: #5b3df5;
+  --cv-accent-hover: #4c2fe0;
+  --cv-accent-soft: #efebfd;
+  --cv-text: #1b1b2f;
+  --cv-text-muted: #585872;
+  --cv-border: #e6e4f0;
+  --cv-surface: #ffffff;
+  --cv-bg: #f6f5fb;
+}
+
+.dark {
+  --cv-accent: #7c65ff;
+  --cv-accent-hover: #6d52ff;
+  --cv-accent-soft: rgba(124, 101, 255, 0.16);
+  --cv-text: #f1f0fa;
+  --cv-text-muted: #a4a3bd;
+  --cv-border: #2a2842;
+  --cv-surface: #131222;
+  --cv-bg: #0b0a14;
+}
+
 @layer base {
   * {
     box-sizing: border-box;
@@ -28,6 +50,11 @@
   summary,
   a {
     cursor: pointer !important;
+  }
+
+  button:focus-visible {
+    outline: 2px solid #5B3DF5;
+    outline-offset: 2px;
   }
 }
 
@@ -83,15 +110,6 @@
 
 .dark .resume-paper {
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
-}
-
-@media screen and (max-width: 900px) {
-  .resume-paper {
-    width: 100%;
-    min-height: auto;
-    padding: 18px;
-    box-shadow: none;
-  }
 }
 
 /* Print: deixa apenas a folha do currículo, preservando o visual do preview */

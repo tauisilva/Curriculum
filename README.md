@@ -1,41 +1,30 @@
-# 📄 Curriculum Builder & Exporter
+# CV Builder — Gerador e Editor de Currículo A4
 
-Aplicação web moderna, interativa e de alta fidelidade para edição, gerenciamento e exportação de currículo profissional para **PDF (formato A4)**, desenvolvida com **React 19**, **TypeScript**, **Vite** e **Tailwind CSS**.
+Aplicação web em **React 19 + TypeScript + Vite + Tailwind CSS 4** para criar, personalizar e exportar currículos profissionais em **PDF (formato A4)** diretamente no navegador, sem servidor e com dados salvos localmente.
 
-O layout de visualização e exportação é limpo e executivo, com proporções milimétricas para folha A4 e sem quebras de página indesejadas.
-
----
-
-## 🚀 Funcionalidades
-
-- ✏️ **Edição Completa em Tempo Real**:
-  - **Dados de Contato**: Nome, localização, telefone, e-mail, links clicáveis do LinkedIn, GitHub e Portfólio.
-  - **Resumo Profissional**: Descrição com contagem de caracteres e dicas de síntese.
-  - **Habilidades Técnicas**: Adicione, remova e renomeie categorias (Backend, Frontend, Bancos de Dados, DevOps, etc.) e liste tecnologias com tags.
-  - **Experiência Profissional**: Edite cargos, empresas, períodos e múltiplos marcadores de realizações (bullets) com suporte a reordenação e exclusão.
-  - **Formação Acadêmica**: Cursos, instituições e períodos/status.
-  - **Seções Extras**: Crie seções livres para Certificações, Idiomas, Projetos, Publicações, etc.
-  - **Customização Visual & Layout**: Ajuste a cor de destaque (azul moderno, petróleo, esmeralda, marinho, grafite, violeta ou hex personalizado), tipografia (Inter, Roboto ou Merriweather) e densidade (compacta para caber em 1 página perfeitamente ou espaçosa).
-
-- 🖨️ **Exportação Fiel em PDF (A4)**:
-  - Botão dedicado **"Exportar PDF"** configurado com regras `@media print` e `@page { size: A4 }`.
-  - Links continuam clicáveis no PDF gerado.
-  - Zero cortes indesejados (`page-break-inside: avoid`).
-
-- 💾 **Persistência & Backup**:
-  - Salva automaticamente as alterações no `localStorage` do navegador.
-  - **Exportar JSON**: Baixe um arquivo `.json` com todos os dados preenchidos.
-  - **Importar JSON**: Carregue um backup salvo anteriormente em um clique.
-  - **Restaurar Modelo Padrão**: Retorna ao template inicial a qualquer momento.
+![Preview do CV Builder](./public/og-image.svg)
 
 ---
 
-## 🛠️ Como Executar Localmente
+## Funcionalidades
+
+- **6 modelos A4 prontos para impressão:** Clássico, Barra lateral, Tech Minimalista, Banner Pastel, Editorial 2 Colunas e Linha do Tempo.
+- **Vários currículos salvos:** crie, duplique, renomeie e alterne entre perfis diferentes no `localStorage` (com migração automática de backups antigos).
+- **Foto de perfil opcional:** upload com recorte quadrado automático e compressão JPEG leve, escolha de formato (círculo, arredondado, quadrado), tamanho (`PP`, `P`, `M`, `G`) e opção de ocultar sem apagar.
+- **Seções flexíveis:** reordene seções (`Resumo`, `Habilidades`, `Experiência`, `Formação`, `Extras`), oculte qualquer bloco, edite títulos e alterne títulos padrão entre **Português** e **English**.
+- **Seções extras como lista:** marque qualquer seção extra para converter linhas em marcadores `•`.
+- **Desfazer / Refazer (`Ctrl+Z` / `Ctrl+Y`):** histórico com agrupamento inteligente de digitação.
+- **Backup e edição em JSON:** importe/exporte arquivos `.json` (com validação de schema e avisos) ou cole/edite o JSON diretamente no editor.
+- **Exportação fiel em PDF A4:** fontes embutidas localmente (`@fontsource/*`), `@page { size: A4 portrait; margin: 0 }` com supressão de cabeçalhos/rodapés do navegador, indicador visual de quebra de página e alerta quando passar de 1 folha.
+- **Tema claro e escuro + Mobile-first:** preview A4 escalado fielmente em telas pequenas e barra inferior dedicada.
+
+---
+
+## Uso Local
 
 ### Pré-requisitos
-- Node.js 18+ instalado.
+- **Node.js 22+ / 24 LTS**
 
-### Passo a Passo
 ```bash
 # 1. Instalar dependências
 npm install
@@ -44,23 +33,26 @@ npm install
 npm run dev
 ```
 
-Acesse no seu navegador: `http://localhost:5173`
+Acesse `http://localhost:5173` no navegador.
 
-Para validar o build de produção localmente:
-```bash
-npm run build
-npm run preview
-```
+### Scripts disponíveis
+
+| Comando | Descrição |
+| --- | --- |
+| `npm run dev` | Inicia o servidor de desenvolvimento Vite |
+| `npm run lint` | Executa o `oxlint` em `src/` |
+| `npm test` | Executa a suíte de testes unitários com Vitest |
+| `npm run build` | Verifica tipos (`tsc -b`) e gera o bundle de produção em `dist/` |
+| `npm run preview` | Serve o build de produção localmente |
 
 ---
 
-## 📄 Dica para Exportar o PDF no Navegador
+## Exportando o PDF
 
-Ao clicar no botão **"Exportar PDF"** na barra superior (ou pressionar `Ctrl + P` / `Cmd + P`):
-1. **Destino**: Escolha *"Salvar como PDF"*.
-2. **Páginas**: *"Tudo"*.
-3. **Layout**: *"Retrato"*.
-4. **Mais Definições**:
-   - **Tamanho do papel**: *A4*
-   - **Margens**: *Nenhuma* ou *Padrão*
-   - **Gráficos de segundo plano / plano de fundo**: Marcado (para exibir os separadores e cores de destaque fiéis).
+Clique em **Exportar PDF** (ou `Ctrl+P` / `Cmd+P`), selecione **Salvar como PDF**, formato **A4**, layout **Retrato** e mantenha **Gráficos de segundo plano** ativado para preservar cores, tags e divisores.
+
+---
+
+## Licença
+
+Distribuído sob a licença [MIT](./LICENSE).

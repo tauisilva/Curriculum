@@ -72,11 +72,17 @@ export function useHistory<T>(
     });
   }, []);
 
+  const reset = useCallback((next: T) => {
+    lastChangeAt.current = 0;
+    setState({ past: [], present: next, future: [] });
+  }, []);
+
   return {
     state: state.present,
     set,
     undo,
     redo,
+    reset,
     canUndo: state.past.length > 0,
     canRedo: state.future.length > 0,
   };
