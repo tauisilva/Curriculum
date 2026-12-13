@@ -99,7 +99,10 @@ export interface ThemeSettings {
   contactFontSize?: ScaleChoice
 }
 
+export const CURRENT_SCHEMA_VERSION = 1 as const
+
 export interface ResumeData {
+  schemaVersion: number
   personalInfo: PersonalInfo
   summary: string
   skillCategories: SkillCategory[]
@@ -110,4 +113,16 @@ export interface ResumeData {
   sections: Record<SectionKey, SectionSettings>
   sectionOrder: OrderableSectionKey[]
   theme: ThemeSettings
+}
+
+export interface ResumeProfile {
+  id: string
+  name: string
+  updatedAt: number
+  data: ResumeData
+}
+
+export interface ProfilesStore {
+  activeId: string
+  profiles: ResumeProfile[]
 }

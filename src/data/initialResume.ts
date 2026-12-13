@@ -1,6 +1,7 @@
 import type { ResumeData } from '../types/resume'
 
 export const initialResume: ResumeData = {
+  schemaVersion: 1,
   personalInfo: {
     fullName: 'Seu Nome Completo',
     roleTitle: 'Desenvolvedor Full Stack',
