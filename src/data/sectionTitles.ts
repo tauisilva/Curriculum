@@ -46,6 +46,15 @@ export const DEFAULT_SECTION_ORDER: readonly OrderableSectionKey[] = [
   'custom',
 ]
 
+/** Retorna a ordem das seções do currículo com fallback seguro para a ordem padrão. */
+export function getSectionOrder(
+  data: Pick<ResumeData, 'sectionOrder'>
+): readonly OrderableSectionKey[] {
+  return data.sectionOrder?.length === DEFAULT_SECTION_ORDER.length
+    ? data.sectionOrder
+    : DEFAULT_SECTION_ORDER
+}
+
 /** Retorna o título exibido de uma seção (personalizado ou padrão do idioma). */
 export function getSectionTitle(
   data: Pick<ResumeData, 'language' | 'sections'>,
