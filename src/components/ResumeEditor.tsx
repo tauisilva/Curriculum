@@ -14,7 +14,7 @@ import {
   User,
 } from "lucide-react";
 import React, { useState } from "react";
-import { DEFAULT_SECTION_ORDER } from "../data/sectionTitles";
+import { DEFAULT_SECTION_ORDER, getSectionOrder } from "../data/sectionTitles";
 import type { OrderableSectionKey, ResumeData } from "../types/resume";
 import { moveItem } from "../utils/resume";
 import { CustomTab, EducationTab } from "./editor/EducationTab";
@@ -150,10 +150,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
     () => createOpenMap(false),
   );
 
-  const order =
-    data.sectionOrder?.length === DEFAULT_SECTION_ORDER.length
-      ? data.sectionOrder
-      : [...DEFAULT_SECTION_ORDER];
+  const order = getSectionOrder(data);
 
   const orderedSections: SectionDef[] = [
     PERSONAL_SECTION,
@@ -164,7 +161,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
   const moveSection = (key: OrderableSectionKey, direction: -1 | 1) => {
     const idx = order.indexOf(key);
     if (idx === -1) return;
-    onChange({ ...data, sectionOrder: moveItem(order, idx, direction) });
+    onChange({ ...data, sectionOrder: moveItem([...order], idx, direction) });
   };
 
   const toggle = (id: SectionId) =>
@@ -174,18 +171,18 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
   const setAll = (open: boolean) => setOpenSections(createOpenMap(open));
 
   const moveBtnClass =
-    "p-1.5 rounded-lg text-slate-400 hover:text-violet-700 dark:hover:text-white hover:bg-violet-100/80 dark:hover:bg-slate-700 disabled:opacity-25 disabled:cursor-not-allowed transition-colors";
+    "p-1.5 rounded-lg text-slate-400 hover:text-violet-700 dark:hover:text-white hover:bg-violet-100/80 dark:hover:bg-slate-700 aria-disabled:opacity-25 aria-disabled:cursor-not-allowed aria-disabled:hover:bg-transparent aria-disabled:hover:text-slate-400 transition-colors";
 
   return (
-    <div className="space-y-4 text-slate-800 dark:text-slate-200">
+    <div className="space-y-3 text-(--cv-text)">
       <div className="flex items-center justify-between px-1">
-        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+        <span className="text-xs font-semibold text-(--cv-text-muted)">
           Seções do currículo ({orderedSections.length})
         </span>
         <button
           type="button"
           onClick={() => setAll(!allOpen)}
-          className="text-xs font-medium text-violet-700 dark:text-violet-300 hover:text-violet-900 dark:hover:text-white bg-violet-100/70 dark:bg-violet-500/20 hover:bg-violet-100 dark:hover:bg-violet-500/30 px-2.5 py-1 rounded-lg border border-violet-200 dark:border-violet-500/30 transition-colors"
+          className="text-xs font-semibold text-(--cv-accent) bg-(--cv-accent-soft) hover:opacity-90 px-2.5 py-1 rounded-lg border border-(--cv-border) transition-opacity"
         >
           {allOpen ? "Recolher tudo" : "Expandir tudo"}
         </button>
@@ -201,10 +198,10 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
         return (
           <fieldset
             key={sec.id}
-            className="bg-white/95 dark:bg-slate-900/95 border border-violet-200/80 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden"
+            className="bg-(--cv-surface) border border-(--cv-border) rounded-2xl shadow-xs overflow-hidden"
           >
             <legend className="sr-only">{sec.label}</legend>
-            <div className="flex items-center pr-2 bg-linear-to-r from-violet-50/70 via-white to-rose-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800/70 hover:from-violet-50 hover:to-rose-50/70 dark:hover:from-slate-800 dark:hover:to-slate-800 transition-colors">
+            <div className="flex items-center pr-2 bg-(--cv-surface) hover:bg-(--cv-bg)/60 transition-colors">
               <button
                 type="button"
                 onClick={() => toggle(sec.id)}
@@ -233,10 +230,12 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                 <div className="flex items-center gap-0.5 pl-1 border-l border-violet-200/60 dark:border-slate-700/80 shrink-0">
                   <button
                     type="button"
-                    disabled={orderIndex <= 0}
-                    onClick={() =>
-                      moveSection(sec.id as OrderableSectionKey, -1)
-                    }
+                    aria-disabled={orderIndex <= 0}
+                    onClick={() => {
+                      if (orderIndex > 0) {
+                        moveSection(sec.id as OrderableSectionKey, -1);
+                      }
+                    }}
                     className={moveBtnClass}
                     title="Mover seção para cima"
                     aria-label={`Mover seção ${sec.label} para cima`}
@@ -245,10 +244,12 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                   </button>
                   <button
                     type="button"
-                    disabled={orderIndex >= order.length - 1}
-                    onClick={() =>
-                      moveSection(sec.id as OrderableSectionKey, 1)
-                    }
+                    aria-disabled={orderIndex >= order.length - 1}
+                    onClick={() => {
+                      if (orderIndex < order.length - 1) {
+                        moveSection(sec.id as OrderableSectionKey, 1);
+                      }
+                    }}
                     className={moveBtnClass}
                     title="Mover seção para baixo"
                     aria-label={`Mover seção ${sec.label} para baixo`}
@@ -265,7 +266,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                 hidden={!isOpen}
                 className={
                   isOpen
-                    ? "p-4 sm:p-5 border-t border-violet-100 dark:border-slate-800"
+                    ? "p-4 sm:p-5 border-t border-(--cv-border)"
                     : "hidden"
                 }
               >

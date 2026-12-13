@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Code2 } from 'lucide-react'
 import type { SkillCategory } from '../../types/resume'
 import { createId, moveItem } from '../../utils/resume'
@@ -7,13 +7,28 @@ import { cardClass, type TabProps } from './shared'
 
 export const SkillsTab: React.FC<TabProps> = ({ data, onChange }) => {
   const list = data.skillCategories
+  const [focusId, setFocusId] = useState<string | null>(null)
+  const nameRefs = useRef<Map<string, HTMLInputElement>>(new Map())
+
+  useEffect(() => {
+    if (!focusId) return
+    const input = nameRefs.current.get(focusId)
+    if (input) {
+      input.focus()
+      setFocusId(null)
+    }
+  }, [focusId, list])
+
   const setList = (skillCategories: SkillCategory[]) => onChange({ ...data, skillCategories })
 
   const update = (id: string, patch: Partial<SkillCategory>) =>
     setList(list.map((c) => (c.id === id ? { ...c, ...patch } : c)))
 
-  const add = () =>
-    setList([...list, { id: createId(), name: 'Nova Categoria', skills: 'Tecnologia 1, Tecnologia 2' }])
+  const add = () => {
+    const id = createId()
+    setList([...list, { id, name: 'Nova Categoria', skills: 'Tecnologia 1, Tecnologia 2' }])
+    setFocusId(id)
+  }
 
   return (
     <div className="space-y-4">
@@ -37,6 +52,10 @@ export const SkillsTab: React.FC<TabProps> = ({ data, onChange }) => {
                 value={cat.name}
                 onChange={(name) => update(cat.id, { name })}
                 placeholder="Ex: Linguagens & Backend"
+                inputRef={(el) => {
+                  if (el) nameRefs.current.set(cat.id, el)
+                  else nameRefs.current.delete(cat.id)
+                }}
                 inputClassName="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-violet-700 dark:text-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-300 dark:focus:ring-violet-500"
               />
               <ItemToolbar

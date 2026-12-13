@@ -41,7 +41,7 @@ export const EmptyState: React.FC<{ text: string }> = ({ text }) => (
 );
 
 const iconBtn =
-  "p-1.5 rounded-lg transition-colors text-slate-400 disabled:opacity-30 disabled:cursor-not-allowed";
+  "p-1.5 rounded-lg transition-colors text-slate-400 aria-disabled:opacity-30 aria-disabled:cursor-not-allowed";
 
 /** Barra de ações de um item de lista: mover ↑↓, ocultar e excluir. */
 export const ItemToolbar: React.FC<{
@@ -60,57 +60,75 @@ export const ItemToolbar: React.FC<{
   itemLabel,
   hidden,
   onToggleHidden,
-}) => (
-  <div className="flex items-center gap-0.5 shrink-0">
-    <button
-      type="button"
-      onClick={() => onMove(-1)}
-      disabled={index === 0}
-      className={`${iconBtn} hover:text-violet-700 hover:bg-violet-100`}
-      title="Mover para cima"
-      aria-label={`Mover ${itemLabel} para cima`}
-    >
-      <ArrowUp className="w-3.5 h-3.5" />
-    </button>
-    <button
-      type="button"
-      onClick={() => onMove(1)}
-      disabled={index === count - 1}
-      className={`${iconBtn} hover:text-violet-700 hover:bg-violet-100`}
-      title="Mover para baixo"
-      aria-label={`Mover ${itemLabel} para baixo`}
-    >
-      <ArrowDown className="w-3.5 h-3.5" />
-    </button>
-    {onToggleHidden && (
+}) => {
+  const isFirst = index === 0;
+  const isLast = index === count - 1;
+  return (
+    <div className="flex items-center gap-0.5 shrink-0">
       <button
         type="button"
-        onClick={onToggleHidden}
-        className={`${iconBtn} hover:text-violet-700 hover:bg-violet-100 ${
-          hidden ? "text-amber-600 bg-amber-50" : ""
+        onClick={() => {
+          if (!isFirst) onMove(-1);
+        }}
+        aria-disabled={isFirst}
+        className={`${iconBtn} ${
+          isFirst
+            ? ""
+            : "hover:text-violet-700 dark:hover:text-white hover:bg-violet-100 dark:hover:bg-slate-700"
         }`}
-        title={hidden ? "Mostrar no currículo" : "Ocultar do currículo"}
-        aria-label={hidden ? `Mostrar ${itemLabel}` : `Ocultar ${itemLabel}`}
-        aria-pressed={hidden}
+        title="Mover para cima"
+        aria-label={`Mover ${itemLabel} para cima`}
       >
-        {hidden ? (
-          <EyeOff className="w-3.5 h-3.5" />
-        ) : (
-          <Eye className="w-3.5 h-3.5" />
-        )}
+        <ArrowUp className="w-3.5 h-3.5" />
       </button>
-    )}
-    <button
-      type="button"
-      onClick={onRemove}
-      className={`${iconBtn} hover:text-rose-600 hover:bg-rose-50`}
-      title="Excluir"
-      aria-label={`Excluir ${itemLabel}`}
-    >
-      <Trash2 className="w-3.5 h-3.5" />
-    </button>
-  </div>
-);
+      <button
+        type="button"
+        onClick={() => {
+          if (!isLast) onMove(1);
+        }}
+        aria-disabled={isLast}
+        className={`${iconBtn} ${
+          isLast
+            ? ""
+            : "hover:text-violet-700 dark:hover:text-white hover:bg-violet-100 dark:hover:bg-slate-700"
+        }`}
+        title="Mover para baixo"
+        aria-label={`Mover ${itemLabel} para baixo`}
+      >
+        <ArrowDown className="w-3.5 h-3.5" />
+      </button>
+      {onToggleHidden && (
+        <button
+          type="button"
+          onClick={onToggleHidden}
+          className={`${iconBtn} hover:text-violet-700 dark:hover:text-white hover:bg-violet-100 dark:hover:bg-slate-700 ${
+            hidden
+              ? "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10"
+              : ""
+          }`}
+          title={hidden ? "Mostrar no currículo" : "Ocultar do currículo"}
+          aria-label={hidden ? `Mostrar ${itemLabel}` : `Ocultar ${itemLabel}`}
+          aria-pressed={hidden}
+        >
+          {hidden ? (
+            <EyeOff className="w-3.5 h-3.5" />
+          ) : (
+            <Eye className="w-3.5 h-3.5" />
+          )}
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={onRemove}
+        className={`${iconBtn} hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10`}
+        title="Excluir"
+        aria-label={`Excluir ${itemLabel}`}
+      >
+        <Trash2 className="w-3.5 h-3.5" />
+      </button>
+    </div>
+  );
+};
 
 /* ---------------------------------------------------------------- */
 /* Campos de formulário (label sempre associado ao controle)         */
@@ -127,7 +145,10 @@ interface BaseFieldProps {
 }
 
 export const TextField: React.FC<
-  BaseFieldProps & { type?: "text" | "email" | "url" | "tel" }
+  BaseFieldProps & {
+    type?: "text" | "email" | "url" | "tel";
+    inputRef?: React.Ref<HTMLInputElement>;
+  }
 > = ({
   label,
   value,
@@ -137,6 +158,7 @@ export const TextField: React.FC<
   className,
   inputClassName,
   type = "text",
+  inputRef,
 }) => {
   const id = useId();
   return (
@@ -145,6 +167,7 @@ export const TextField: React.FC<
         {label}
       </label>
       <input
+        ref={inputRef}
         id={id}
         type={type}
         value={value}
@@ -157,7 +180,11 @@ export const TextField: React.FC<
 };
 
 export const TextAreaField: React.FC<
-  BaseFieldProps & { rows?: number; hideLabel?: boolean }
+  BaseFieldProps & {
+    rows?: number;
+    hideLabel?: boolean;
+    textareaRef?: React.Ref<HTMLTextAreaElement>;
+  }
 > = ({
   label,
   value,
@@ -168,6 +195,7 @@ export const TextAreaField: React.FC<
   inputClassName,
   rows = 3,
   hideLabel,
+  textareaRef,
 }) => {
   const id = useId();
   return (
@@ -176,6 +204,7 @@ export const TextAreaField: React.FC<
         {label}
       </label>
       <textarea
+        ref={textareaRef}
         id={id}
         rows={rows}
         value={value}
@@ -253,7 +282,7 @@ export function OptionGroup<T extends string>({
   );
 }
 
-/** Linha com texto descritivo e checkbox associado. */
+/** Linha com texto descritivo e switch acessível associado. */
 export const ToggleRow: React.FC<{
   label: string;
   description?: string;
@@ -263,21 +292,27 @@ export const ToggleRow: React.FC<{
   const id = useId();
   return (
     <div className="flex items-center justify-between gap-3">
-      <label htmlFor={id} className="cursor-pointer">
-        <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 block">
+      <label htmlFor={id} className="cursor-pointer flex-1">
+        <span className="text-xs font-semibold text-(--cv-text) block">
           {label}
         </span>
         {description && (
-          <span className="text-[11px] text-slate-500 dark:text-slate-400">{description}</span>
+          <span className="text-[11px] text-(--cv-text-muted)">
+            {description}
+          </span>
         )}
       </label>
-      <input
-        id={id}
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        className="w-4 h-4 accent-violet-500 rounded cursor-pointer shrink-0"
-      />
+      <span className="relative inline-flex items-center shrink-0">
+        <input
+          id={id}
+          type="checkbox"
+          role="switch"
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+          className="peer absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+        />
+        <span className="w-9 h-5 rounded-full bg-slate-300 dark:bg-slate-700 peer-checked:bg-(--cv-accent) transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow-xs after:transition-transform peer-checked:after:translate-x-4 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--cv-accent)" />
+      </span>
     </div>
   );
 };

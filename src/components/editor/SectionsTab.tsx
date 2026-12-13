@@ -4,6 +4,7 @@ import type { OrderableSectionKey, ResumeLanguage, SectionKey } from '../../type
 import {
   DEFAULT_SECTION_ORDER,
   DEFAULT_SECTION_TITLES,
+  getSectionOrder,
   SECTION_KEYS,
   SECTION_LABELS,
 } from '../../data/sectionTitles'
@@ -38,10 +39,7 @@ const VisibilityButton: React.FC<{ hidden: boolean; label: string; onToggle: () 
 )
 
 export const SectionsTab: React.FC<TabProps> = ({ data, onChange }) => {
-  const order =
-    data.sectionOrder?.length === DEFAULT_SECTION_ORDER.length
-      ? data.sectionOrder
-      : [...DEFAULT_SECTION_ORDER]
+  const order = getSectionOrder(data)
 
   const isCustomOrder = order.some((k, idx) => k !== DEFAULT_SECTION_ORDER[idx])
 
@@ -128,18 +126,26 @@ export const SectionsTab: React.FC<TabProps> = ({ data, onChange }) => {
               <div className="flex items-center gap-0.5">
                 <button
                   type="button"
-                  disabled={idx === 0}
-                  onClick={() => onChange({ ...data, sectionOrder: moveItem(order, idx, -1) })}
-                  className="p-1 rounded text-slate-400 hover:text-violet-700 dark:hover:text-white hover:bg-violet-100 dark:hover:bg-slate-700 disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
+                  aria-disabled={idx === 0}
+                  onClick={() => {
+                    if (idx > 0) {
+                      onChange({ ...data, sectionOrder: moveItem([...order], idx, -1) })
+                    }
+                  }}
+                  className="p-1 rounded text-slate-400 hover:text-violet-700 dark:hover:text-white hover:bg-violet-100 dark:hover:bg-slate-700 aria-disabled:opacity-25 aria-disabled:cursor-not-allowed aria-disabled:hover:bg-transparent transition-colors"
                   aria-label={`Mover ${ORDERABLE_LABELS[key]} para cima`}
                 >
                   <ArrowUp className="w-3.5 h-3.5" />
                 </button>
                 <button
                   type="button"
-                  disabled={idx === order.length - 1}
-                  onClick={() => onChange({ ...data, sectionOrder: moveItem(order, idx, 1) })}
-                  className="p-1 rounded text-slate-400 hover:text-violet-700 dark:hover:text-white hover:bg-violet-100 dark:hover:bg-slate-700 disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
+                  aria-disabled={idx === order.length - 1}
+                  onClick={() => {
+                    if (idx < order.length - 1) {
+                      onChange({ ...data, sectionOrder: moveItem([...order], idx, 1) })
+                    }
+                  }}
+                  className="p-1 rounded text-slate-400 hover:text-violet-700 dark:hover:text-white hover:bg-violet-100 dark:hover:bg-slate-700 aria-disabled:opacity-25 aria-disabled:cursor-not-allowed aria-disabled:hover:bg-transparent transition-colors"
                   aria-label={`Mover ${ORDERABLE_LABELS[key]} para baixo`}
                 >
                   <ArrowDown className="w-3.5 h-3.5" />
