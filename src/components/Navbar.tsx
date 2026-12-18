@@ -7,7 +7,6 @@ import {
   MoreHorizontal,
   Redo2,
   RotateCcw,
-  Sparkles,
   Sun,
   Undo2,
   Upload,
@@ -192,9 +191,11 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div className="max-w-[1700px] mx-auto flex items-center justify-between gap-3">
         {/* Brand + Real Save Status + Profile Selector */}
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-(--cv-accent) flex items-center justify-center shadow-sm shrink-0">
-            <Sparkles className="w-4.5 h-4.5 text-white" />
-          </div>
+          <img
+            src="./logo.png"
+            alt="CV Builder"
+            className="w-9 h-9 rounded-xl object-cover shadow-sm shrink-0"
+          />
           <div className="min-w-0">
             <h1 className="font-bold text-sm sm:text-base tracking-tight text-(--cv-text) leading-tight truncate">
               CV Builder
